@@ -404,7 +404,7 @@
   // The ring's value is a registered custom property: a class transitions
   // it, and the label counts with it.
   function initProgressRings() {
-    document.querySelectorAll('#shaders .vitra-progress-ring').forEach(function (ring) {
+    document.querySelectorAll('#effects .vitra-progress-ring').forEach(function (ring) {
       ring.classList.add('demo-ring-animated');
     });
   }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Vitra CSS — Glassmorphism CSS framework with a living scenery</title>
-  <meta name="description" content="Vitra CSS 1.14: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, cinematic effects and accessible components. 18.9 kB CSS, optional 7.5 kB script.">
+  <meta name="description" content="Vitra CSS 2.0: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, one light across every component and accessible components. 18.6 kB CSS, optional 7.5 kB script.">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://desvosoft.github.io/Vitra/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vitra CSS">
   <meta property="og:title" content="Vitra CSS — Glassmorphism CSS framework with a living scenery">
-  <meta property="og:description" content="Vitra CSS 1.14: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, cinematic effects and accessible components. 18.9 kB CSS, optional 7.5 kB script.">
+  <meta property="og:description" content="Vitra CSS 2.0: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, one light across every component and accessible components. 18.6 kB CSS, optional 7.5 kB script.">
   <meta property="og:url" content="https://desvosoft.github.io/Vitra/">
   <meta property="og:image" content="https://desvosoft.github.io/Vitra/social-card.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,11 +22,11 @@
   <meta property="og:image:alt" content="Vitra CSS: the headline over a night mountain landscape with a full moon">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vitra CSS — Glassmorphism CSS framework with a living scenery">
-  <meta name="twitter:description" content="Vitra CSS 1.14: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, cinematic effects and accessible components. 18.9 kB CSS, optional 7.5 kB script.">
+  <meta name="twitter:description" content="Vitra CSS 2.0: a zero-dependency glassmorphism framework with seven themes, a CSS-only mountain scenery, one light across every component and accessible components. 18.6 kB CSS, optional 7.5 kB script.">
   <meta name="twitter:image" content="https://desvosoft.github.io/Vitra/social-card.jpg">
   <meta name="twitter:image:alt" content="Vitra CSS: the headline over a night mountain landscape with a full moon">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">
   <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -47,16 +47,15 @@
             <svg class="demo-nav-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div class="vitra-dropdown-menu demo-nav-dropdown-menu">
-            <a href="#whats-new" class="vitra-dropdown-item">What's new in 1.14</a>
-            <a href="#cinematic" class="vitra-dropdown-item">Cinematic</a>
+            <a href="#light" class="vitra-dropdown-item">One light (2.0)</a>
             <a href="#scenery" class="vitra-dropdown-item">Scenery</a>
             <a href="#themes" class="vitra-dropdown-item">Themes</a>
-            <a href="#modern-css" class="vitra-dropdown-item">Modern CSS</a>
-            <a href="#shaders" class="vitra-dropdown-item">Shaders</a>
+            <a href="#effects" class="vitra-dropdown-item">Effects</a>
             <a href="#tokens" class="vitra-dropdown-item">Tokens</a>
             <a href="#glass" class="vitra-dropdown-item">Glass</a>
             <a href="#particles" class="vitra-dropdown-item">Particles</a>
             <a href="#motion" class="vitra-dropdown-item">Motion</a>
+            <a href="#under-the-hood" class="vitra-dropdown-item">Under the hood</a>
           </div>
         </div>
 
@@ -123,16 +122,15 @@
       <a href="docs/" class="vitra-drawer-link">Docs</a>
       <p class="demo-drawer-group" id="drawer-features">Features</p>
       <ul class="demo-drawer-list" aria-labelledby="drawer-features">
-        <li><a href="#whats-new" class="vitra-drawer-link">What's new in 1.14</a></li>
-        <li><a href="#cinematic" class="vitra-drawer-link">Cinematic</a></li>
+        <li><a href="#light" class="vitra-drawer-link">One light (2.0)</a></li>
         <li><a href="#scenery" class="vitra-drawer-link">Scenery</a></li>
         <li><a href="#themes" class="vitra-drawer-link">Themes</a></li>
-        <li><a href="#modern-css" class="vitra-drawer-link">Modern CSS</a></li>
-        <li><a href="#shaders" class="vitra-drawer-link">Shaders</a></li>
+        <li><a href="#effects" class="vitra-drawer-link">Effects</a></li>
         <li><a href="#tokens" class="vitra-drawer-link">Tokens</a></li>
         <li><a href="#glass" class="vitra-drawer-link">Glass</a></li>
         <li><a href="#particles" class="vitra-drawer-link">Particles</a></li>
         <li><a href="#motion" class="vitra-drawer-link">Motion</a></li>
+        <li><a href="#under-the-hood" class="vitra-drawer-link">Under the hood</a></li>
       </ul>
       <p class="demo-drawer-group" id="drawer-components">Components</p>
       <ul class="demo-drawer-list" aria-labelledby="drawer-components">
@@ -190,7 +188,7 @@
       <div class="vitra-scenery-grain"></div>
     </div>
     <div class="vitra-container vitra-text-center">
-      <p class="demo-hero-overline">v1.14.2</p>
+      <p class="demo-hero-overline">v2.0.0</p>
       <h1 class="demo-hero-title" id="hero-title">Vitra <span class="demo-hero-title-accent">CSS</span></h1>
       <p class="vitra-text-xl demo-hero-sub">
         Cinematic glassmorphism with a living landscape behind it.<br>Zero dependencies, pure CSS.
@@ -214,8 +212,8 @@
         Glassmorphism, cinematic animations and a full design system in one stylesheet. No build step and no configuration: drop one line into any HTML page and start building.
       </p>
       <ul class="demo-qs-specs" aria-label="Key specs">
-        <li>18.9 kB CSS, brotli</li>
-        <li>7.5 kB optional JS</li>
+        <li>18.6 kB CSS, brotli</li>
+        <li>7.3 kB optional JS</li>
         <li>Zero dependencies</li>
         <li>No build step</li>
       </ul>
@@ -223,7 +221,7 @@
       <div class="demo-qs-block">
         <p class="demo-qs-label" id="qs-css">1. Add the stylesheet</p>
         <div class="demo-qs-code-wrap">
-          <pre class="demo-qs-code" aria-labelledby="qs-css" data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous"&gt;</code></pre>
+          <pre class="demo-qs-code" aria-labelledby="qs-css" data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous"&gt;</code></pre>
           <button class="demo-qs-copy vitra-btn vitra-btn-ghost vitra-btn-sm" aria-label="Copy the stylesheet tag">Copy</button>
         </div>
       </div>
@@ -231,7 +229,7 @@
       <div class="demo-qs-block">
         <p class="demo-qs-label" id="qs-js">2. Add the script (optional: modals, drawers, tooltips, toasts, dropdowns, particles and theme persistence)</p>
         <div class="demo-qs-code-wrap">
-          <pre class="demo-qs-code" aria-labelledby="qs-js" data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
+          <pre class="demo-qs-code" aria-labelledby="qs-js" data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
           <button class="demo-qs-copy vitra-btn vitra-btn-ghost vitra-btn-sm" aria-label="Copy the script tag">Copy</button>
         </div>
       </div>
@@ -251,21 +249,21 @@
 <html data-theme="auto">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">
 </head>
 <body>
   <div class="vitra-card vitra-glass">Hello, Vitra!</div>
-  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>
 </body>
 </html>'><code>&lt;!DOCTYPE html&gt;
 &lt;html data-theme="auto"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
-  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous"&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous"&gt;
 &lt;/head&gt;
 &lt;body&gt;
   &lt;div class="vitra-card vitra-glass"&gt;Hello, Vitra!&lt;/div&gt;
-  &lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer&gt;&lt;/script&gt;
+  &lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
           <button class="demo-qs-copy vitra-btn vitra-btn-ghost vitra-btn-sm" aria-label="Copy the full example">Copy</button>
@@ -273,185 +271,77 @@
       </div>
 
       <p class="demo-qs-note vitra-text-secondary">
-        The <code>integrity</code> hash makes the browser refuse the file if it ever differs from the release. Using a bundler? Install from GitHub, pinned to the tag: <code>npm install github:DesvoSoft/Vitra#v1.14.2</code>. Vitra is not on the npm registry. More in the <a href="docs/#installation" class="vitra-link">installation guide</a>.
+        The <code>integrity</code> hash makes the browser refuse the file if it ever differs from the release. Using a bundler? Install from GitHub, pinned to the tag: <code>npm install github:DesvoSoft/Vitra#v2.0.0</code>. Vitra is not on the npm registry. More in the <a href="docs/#installation" class="vitra-link">installation guide</a>.
       </p>
     </div>
   </section>
 
   <!-- ============================================================
-       WHAT'S NEW IN 1.14
+       ONE LIGHT (2.0)
        ============================================================ -->
-  <section id="whats-new" class="demo-section vitra-reveal">
+  <section id="light" class="demo-section demo-band vitra-reveal">
+    <div class="vitra-atmosphere demo-band-bg" aria-hidden="true"></div>
     <div class="vitra-container">
-      <h2 class="demo-section-title"><span class="vitra-badge vitra-badge-sm vitra-badge-primary">1.14</span> Every component, every theme, every input</h2>
+      <h2 class="demo-section-title"><span class="vitra-badge vitra-badge-sm">2.0</span> One light on every surface</h2>
       <p class="vitra-text-secondary demo-section-desc">
-        Every component with state was checked against one contract: legible in all seven themes and in <code>auto</code> under a light and a dark system, usable from the keyboard with a visible focus ring, 44&nbsp;px touch targets, and content that shows without JavaScript.
+        Vitra 2.0 lights every component from above with the scene's own light. No image, no script: a handful of tokens that each theme tunes.
       </p>
 
-      <div class="demo-new-grid">
-        <!-- Drawer + one Esc, one layer -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>A real drawer</h3></div>
-          <p class="vitra-text-secondary"><code>Vitra.drawer</code> links a toggle to a <code>.vitra-drawer</code>: overlay, Esc, a focus trap, focus return, scroll lock and <code>inert</code> while closed. This site's mobile menu is one.</p>
-          <p class="vitra-text-secondary">Esc now closes one layer at a time: a tooltip, then a menu, then the drawer or modal around it.</p>
-          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap">
-            <button class="vitra-btn vitra-btn-solid" data-vitra-drawer-toggle="#demo-drawer" aria-controls="demo-drawer" aria-expanded="false">Open the drawer</button>
+      <div class="demo-light">
+        <div class="demo-light-notes">
+          <div class="demo-light-note">
+            <h3>Raised things catch it</h3>
+            <p class="vitra-text-secondary">Buttons, cards, menus and glass carry a lit top edge and a face that fades down. A button casts a shadow of its own colour, sinks fast when pressed and springs back.</p>
           </div>
-        </div>
-
-        <!-- Keyboard -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>Menus from the keyboard</h3></div>
-          <p class="vitra-text-secondary">Focus the button and press <kbd>&darr;</kbd>: the menu opens on its first item. Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move, <kbd>Esc</kbd> closes it and returns to the button, <kbd>Tab</kbd> closes it and moves on.</p>
-          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap vitra-items-center">
-            <div class="vitra-dropdown" id="kbd-dropdown">
-              <button class="vitra-btn vitra-btn-glass" data-vitra-dropdown-toggle aria-haspopup="true" aria-expanded="false">Actions</button>
-              <div class="vitra-dropdown-menu">
-                <button class="vitra-dropdown-item" data-pick="Edit">Edit</button>
-                <button class="vitra-dropdown-item" data-pick="Duplicate">Duplicate</button>
-                <button class="vitra-dropdown-item" data-pick="Archive">Archive</button>
-              </div>
+          <div class="demo-light-note">
+            <h3>Recessed things are shaded</h3>
+            <p class="vitra-text-secondary">Inputs, switch tracks and progress tracks sit in a well, shaded under their top lip. The thumb of a switch is thrown across and settles.</p>
+          </div>
+          <div class="demo-light-note">
+            <h3>The theme tints it</h3>
+            <p class="vitra-text-secondary">Moonlight takes the theme's hue in the dark themes; daylight is white. Text keeps 4.5:1 and control borders 3:1 in every one. Pick a theme: it grows out of the button you pressed.</p>
+            <div class="demo-bloom" role="group" aria-label="Theme">
+              <button class="demo-bloom-chip demo-chip-dark" data-theme-value="dark" aria-pressed="false">Dark</button>
+              <button class="demo-bloom-chip demo-chip-light" data-theme-value="light" aria-pressed="false">Light</button>
+              <button class="demo-bloom-chip demo-chip-neon" data-theme-value="neon" aria-pressed="false">Neon</button>
+              <button class="demo-bloom-chip demo-chip-ocean" data-theme-value="ocean" aria-pressed="false">Ocean</button>
+              <button class="demo-bloom-chip demo-chip-emerald" data-theme-value="emerald" aria-pressed="false">Emerald</button>
+              <button class="demo-bloom-chip demo-chip-pastel" data-theme-value="pastel" aria-pressed="false">Pastel</button>
             </div>
-            <p class="demo-pick-result vitra-text-secondary" id="kbd-dropdown-result" aria-live="polite"></p>
           </div>
         </div>
 
-        <!-- Contrast in every theme -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>Contrast in every theme</h3></div>
-          <p class="vitra-text-secondary">Text reaches 4.5:1 and control borders 3:1 (the new <code>--vitra-color-border-control</code> token) in every theme, and <code>auto</code> now matches <code>light</code> or <code>dark</code> exactly. Pick one: it grows out of the button you pressed.</p>
-          <div class="demo-bloom" role="group" aria-label="Theme">
-            <button class="demo-bloom-chip demo-chip-dark" data-theme-value="dark" aria-pressed="false">Dark</button>
-            <button class="demo-bloom-chip demo-chip-light" data-theme-value="light" aria-pressed="false">Light</button>
-            <button class="demo-bloom-chip demo-chip-neon" data-theme-value="neon" aria-pressed="false">Neon</button>
-            <button class="demo-bloom-chip demo-chip-ocean" data-theme-value="ocean" aria-pressed="false">Ocean</button>
-            <button class="demo-bloom-chip demo-chip-emerald" data-theme-value="emerald" aria-pressed="false">Emerald</button>
-            <button class="demo-bloom-chip demo-chip-pastel" data-theme-value="pastel" aria-pressed="false">Pastel</button>
+        <div class="vitra-card demo-specimen">
+          <div class="demo-specimen-row">
+            <button class="vitra-btn">Save changes</button>
+            <button class="vitra-btn vitra-btn-gradient">Upgrade</button>
+            <button class="vitra-btn vitra-btn-ghost">Cancel</button>
+            <button class="vitra-btn" disabled>Disabled</button>
           </div>
-          <div class="demo-contrast-sample">
+          <div class="demo-specimen-field">
             <label class="demo-field-label" for="contrast-input">Email</label>
-            <input class="vitra-input" id="contrast-input" type="email" placeholder="you@example.com">
+            <input class="vitra-input" id="contrast-input" type="email" placeholder="you@example.com" autocomplete="off">
+          </div>
+          <div class="demo-specimen-row">
+            <span class="demo-switch">
+              <input type="checkbox" class="vitra-toggle" id="specimen-toggle" checked>
+              <label class="vitra-toggle-label" for="specimen-toggle">Notifications</label>
+            </span>
             <label class="vitra-checkbox"><input type="checkbox" checked> Keep me signed in</label>
+            <span class="demo-specimen-pair" role="radiogroup" aria-label="Billing">
+              <label class="vitra-radio"><input type="radio" name="specimen-plan" checked> Monthly</label>
+              <label class="vitra-radio"><input type="radio" name="specimen-plan"> Yearly</label>
+            </span>
           </div>
-        </div>
-
-        <!-- Motion off the main thread -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>Motion off the main thread</h3></div>
-          <p class="vitra-text-secondary">The striped progress bar and the indeterminate ring now animate <code>transform</code>, so they no longer repaint every frame, and every infinite loop pauses while it is offscreen.</p>
-          <div class="demo-motion-live">
-            <div class="vitra-progress" role="progressbar" aria-label="Animated progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="vitra-progress-bar vitra-progress-bar-animated demo-w-70"></div></div>
-            <div class="vitra-progress-ring vitra-progress-ring-indeterminate" role="progressbar" aria-label="Indeterminate progress ring"><div class="vitra-progress-ring-inner"></div></div>
+          <div class="vitra-progress" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="vitra-progress-bar demo-w-70"></div></div>
+          <div class="demo-specimen-row">
+            <span class="vitra-badge">Default</span>
+            <span class="vitra-badge vitra-badge-success">Live</span>
+            <span class="vitra-badge vitra-badge-warning">Beta</span>
+            <span class="vitra-badge vitra-badge-error">Down</span>
+            <span class="vitra-badge vitra-badge-info">New</span>
           </div>
-          <dl class="demo-stat-list">
-            <div><dt>Animated progress bar</dt><dd>180 &rarr; 0 paints/s</dd></div>
-            <div><dt>Indeterminate ring</dt><dd>181 &rarr; 0 paints/s</dd></div>
-          </dl>
-          <p class="demo-note vitra-text-secondary">1.13.5 &rarr; 1.14.0, headless Chromium, one section on screen.</p>
-        </div>
-
-        <!-- CSS pieces -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>CSS in pieces</h3></div>
-          <p class="vitra-text-secondary">The bundle is also built as three pieces, so a page without scenery or effects can leave them out. Load order does not matter.</p>
-          <dl class="demo-stat-list">
-            <div><dt><code>vitra.core.min.css</code></dt><dd>13.0 kB</dd></div>
-            <div><dt><code>vitra.scenery.min.css</code></dt><dd>5.0 kB</dd></div>
-            <div><dt><code>vitra.effects.min.css</code></dt><dd>2.3 kB</dd></div>
-          </dl>
-          <p class="demo-note vitra-text-secondary">Brotli. <code>scenery</code> and <code>effects</code> need <code>core</code>; all three (20.3 kB) cost more than the 18.9 kB bundle, so use them to leave one out.</p>
-        </div>
-
-        <!-- ES module -->
-        <div class="demo-card demo-new-card">
-          <div class="demo-card-header"><h3>Named imports</h3></div>
-          <p class="vitra-text-secondary">An ES module with one export per module, a CommonJS build and TypeScript types. Install from GitHub: Vitra is not on the npm registry.</p>
-          <pre class="demo-new-code"><code>npm install \
-  github:DesvoSoft/Vitra#v1.14.2
-
-import { theme, drawer } from 'vitra-css';
-drawer.open('#menu');</code></pre>
-          <p class="demo-note vitra-text-secondary">Importing still runs the auto-init, so the package is not side-effect free.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       CINEMATIC EFFECTS
-       ============================================================ -->
-  <section id="cinematic" class="demo-section vitra-reveal">
-    <div class="vitra-container">
-      <h2 class="demo-section-title">Cinematic Effects</h2>
-      <p class="vitra-text-secondary demo-section-desc">Ambient effects to put behind any content, inspired by Stripe, Linear and Raycast. They pause while they are offscreen.</p>
-
-      <!-- Gradient Background -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Animated Mesh Gradient</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-gradient-bg" data-target="#cinematic-gradient-bg" checked>
-            <label class="vitra-toggle-label" for="toggle-gradient-bg"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: mesh gradient</span></span></label>
-          </span>
-        </div>
-        <p>Radial mesh gradient with 3 blobs that shift position continuously via <code>vitra-mesh-shift</code> keyframes.</p>
-        <div class="cinematic-preview" id="cinematic-gradient-bg">
-          <div class="vitra-gradient-bg"></div>
-          <div class="cinematic-overlay-content">
-            <strong>Live Preview</strong>
-            <span class="demo-preview-caption">16s animation loop</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Glow Orbs -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Floating Glow Orbs</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-glow-orbs" data-target="#cinematic-glow-orbs" checked>
-            <label class="vitra-toggle-label" for="toggle-glow-orbs"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: glow orbs</span></span></label>
-          </span>
-        </div>
-        <p>Large blur spheres (300–400px) with 80px blur that float in parallax via <code>vitra-float</code> keyframes.</p>
-        <div class="cinematic-preview" id="cinematic-glow-orbs">
-          <div class="vitra-glow-orb vitra-glow-orb-1 demo-orb-1"></div>
-          <div class="vitra-glow-orb vitra-glow-orb-2 demo-orb-2"></div>
-          <div class="vitra-glow-orb vitra-glow-orb-3 demo-orb-3"></div>
-          <div class="cinematic-overlay-content">
-            <strong>Floating Orbs</strong>
-            <span class="demo-preview-caption">18–25s parallax float</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Gradient Text -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Animated Gradient Text</h3>
-        </div>
-        <p>Text with animated gradient via <code>background-clip: text</code> and <code>vitra-text-shift</code> keyframes. In 1.14 it takes its lightness from a token and darkens in light themes.</p>
-        <div class="demo-gradient-input">
-          <input type="text" class="vitra-input" id="gradient-text-input" aria-label="Gradient text content" value="Edit this text — it uses gradient!">
-        </div>
-        <p class="vitra-gradient-text demo-gradient-text-display" id="gradient-text-display">Edit this text — it uses gradient!</p>
-      </div>
-
-      <!-- Border Glow -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Spinning Border Glow</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-border-glow" data-target="#cinematic-border-glow" checked>
-            <label class="vitra-toggle-label" for="toggle-border-glow"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: border glow</span></span></label>
-          </span>
-        </div>
-        <p>Animated conic-gradient border via an oversized <code>::before</code> that turns with <code>transform</code>; the inner area is masked via <code>::after</code>. It covers hosts of any proportion.</p>
-        <div class="cinematic-preview vitra-border-glow" id="cinematic-border-glow">
-          <div class="cinematic-overlay-content">
-            <strong>Border Glow Card</strong>
-            <span class="demo-preview-caption">Conic-gradient rotating</span>
-          </div>
+          <div class="vitra-alert vitra-alert-success">Saved. The icon is drawn, so every kind of alert starts its text on the same line.</div>
         </div>
       </div>
     </div>
@@ -554,182 +444,124 @@ drawer.open('#menu');</code></pre>
   </section>
 
   <!-- ============================================================
-       MODERN CSS
+       EFFECTS
        ============================================================ -->
-  <section id="modern-css" class="demo-section vitra-reveal">
+  <section id="effects" class="demo-section vitra-reveal">
     <div class="vitra-container">
-      <h2 class="demo-section-title">Modern CSS Features</h2>
-      <p class="vitra-text-secondary demo-section-desc">Vitra leans on current CSS APIs, with fallbacks where a browser lacks them.</p>
+      <h2 class="demo-section-title">Effects that cost nothing at rest</h2>
+      <p class="vitra-text-secondary demo-section-desc">What is left in 2.0 either does not move, or moves on the compositor and pauses while it is offscreen. The mesh gradient, glow orbs, shape morph and rotating gradient border of 1.x are gone.</p>
 
-      <div class="modern-grid">
-        <!-- Popover API -->
-        <div class="demo-card">
+      <div class="demo-fx-grid">
+        <!-- Atmosphere -->
+        <div class="demo-card demo-fx-card">
           <div class="demo-card-header">
-            <h3><span class="vitra-badge vitra-badge-sm vitra-badge-info">Popover</span> Native Popover API</h3>
+            <h3>Atmosphere</h3>
+            <span class="vitra-badge vitra-badge-sm vitra-badge-glass">Static</span>
           </div>
-          <p>A <code>popover</code> element opened by <code>popovertarget</code>: it sits in the top layer, and Esc or a click outside closes it. No script.</p>
-          <button class="vitra-btn vitra-btn-solid" popovertarget="popover-demo">Open Popover</button>
-          <div id="popover-demo" class="vitra-glass demo-popover" popover>
-            <h4 class="demo-popover-title">Popover Content</h4>
-            <p>This panel uses the Popover API with <code>@starting-style</code> for its entry. Press Esc or click outside to close it.</p>
-            <button class="vitra-btn vitra-btn-sm vitra-btn-ghost" popovertarget="popover-demo" popovertargetaction="hide">Close</button>
+          <p class="vitra-text-secondary">A still sky for glass to sit on: three pools of the theme's hue, painted once. No animation and no blur filter. The band behind &ldquo;One light&rdquo; above is one.</p>
+          <div class="cinematic-preview vitra-atmosphere demo-fx-atmosphere">
+            <div class="vitra-glass demo-fx-pane"><code>.vitra-atmosphere</code></div>
           </div>
         </div>
 
-        <!-- @starting-style -->
-        <div class="demo-card">
+        <!-- Aurora -->
+        <div class="demo-card demo-fx-card">
           <div class="demo-card-header">
-            <h3><span class="vitra-badge vitra-badge-sm vitra-badge-info">Entry</span> @starting-style</h3>
+            <h3>Aurora</h3>
+            <span class="demo-switch">
+              <input type="checkbox" class="vitra-toggle" id="toggle-aurora" data-target="#fx-aurora" checked>
+              <label class="vitra-toggle-label" for="toggle-aurora"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: aurora</span></span></label>
+            </span>
           </div>
-          <p>Elements animate in from their initial state using <code>@starting-style</code>.</p>
-          <button class="vitra-btn vitra-btn-solid" id="starting-style-toggle" aria-expanded="false" aria-controls="starting-style-panel">Toggle Panel</button>
-          <div id="starting-style-panel" class="starting-panel" hidden>
-            <p>This panel appears with <code>@starting-style</code> entry animation — opacity 0 → 1 + translateY 10px → 0.</p>
+          <p class="vitra-text-secondary">For a backdrop that has to move: two soft lights that drift with <code>transform</code> only, ten steps a second, paused offscreen.</p>
+          <div class="cinematic-preview" id="fx-aurora">
+            <div class="vitra-aurora-bg"></div>
+            <div class="cinematic-overlay-content">
+              <strong>.vitra-aurora-bg</strong>
+              <span class="demo-preview-caption">15&ndash;20 s loops</span>
+            </div>
           </div>
         </div>
 
-        <!-- oklch -->
-        <div class="demo-card">
+        <!-- Border Glow -->
+        <div class="demo-card demo-fx-card">
           <div class="demo-card-header">
-            <h3><span class="vitra-badge vitra-badge-sm vitra-badge-info">Color</span> oklch() Colors</h3>
+            <h3>Border glow</h3>
+            <span class="demo-switch">
+              <input type="checkbox" class="vitra-toggle" id="toggle-border-glow" data-target="#cinematic-border-glow" checked>
+              <label class="vitra-toggle-label" for="toggle-border-glow"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: border glow</span></span></label>
+            </span>
           </div>
-          <p>Perceptually uniform colour ramps built on the theme's accent hue, <code>--vitra-color-accent-h</code>.</p>
-          <div class="demo-oklch">
-            <div class="demo-oklch-ramp" role="img" aria-label="oklch lightness ramp of the accent hue, from 50% to 90%">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <span class="demo-oklch-caption">oklch lightness ramp — perceptually uniform</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       CSS SHADERS
-       ============================================================ -->
-  <section id="shaders" class="demo-section vitra-reveal">
-    <div class="vitra-container">
-      <h2 class="demo-section-title">CSS Shaders</h2>
-      <p class="vitra-text-secondary demo-section-desc">Pure-CSS shader-like effects — no WebGL, no Three.js, no JS canvas. Progressive enhancement with modern CSS APIs.</p>
-
-      <!-- Noise Overlay -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Noise Overlay</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-noise-overlay" checked>
-            <label class="vitra-toggle-label" for="toggle-noise-overlay"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: film grain over this page</span></span></label>
-          </span>
-        </div>
-        <p>Grain texture via SVG <code>feTurbulence</code> filter rendered as a data URI background. <code>mix-blend-mode: overlay</code> for cinematic film grain. It is on over this whole page.</p>
-      </div>
-
-      <!-- Progress Ring -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Progress Ring</h3>
-        </div>
-        <p>Circular progress indicator using <code>conic-gradient</code> with smooth animation via <code>@property --vitra-progress-ring-value</code>. Set the variable as a percentage.</p>
-        <div class="vitra-flex vitra-gap-4 vitra-items-center vitra-justify-center vitra-mt-4 vitra-flex-wrap">
-          <div class="vitra-progress-ring demo-ring-0" id="progress-ring-1" role="progressbar" aria-label="Demo ring 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="vitra-progress-ring-inner" id="progress-ring-label-1">0%</div>
-          </div>
-          <div class="vitra-progress-ring vitra-progress-ring-lg demo-ring-75" id="progress-ring-2" role="progressbar" aria-label="Demo ring 2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
-            <div class="vitra-progress-ring-inner" id="progress-ring-label-2">75%</div>
-          </div>
-        </div>
-        <div class="vitra-flex vitra-gap-2 vitra-justify-center vitra-mt-3 vitra-flex-wrap">
-          <button class="vitra-btn vitra-btn-sm vitra-btn-glass" data-ring="1" data-ring-to="85">Demo 1 → 85%</button>
-          <button class="vitra-btn vitra-btn-sm vitra-btn-glass" data-ring="2" data-ring-to="30">Demo 2 → 30%</button>
-          <button class="vitra-btn vitra-btn-sm vitra-btn-ghost" data-ring="1 2" data-ring-to="100">Both → 100%</button>
-        </div>
-      </div>
-
-      <!-- Shape Morph -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Shape Morph</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-shape-morph" data-target="#shape-morphs" checked>
-            <label class="vitra-toggle-label" for="toggle-shape-morph"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: shape morph</span></span></label>
-          </span>
-        </div>
-        <p><code>clip-path</code> polygon morphing animation: diamond → square → triangle → hexagon → diamond. 12s ease-in-out loop.</p>
-        <div class="vitra-flex vitra-gap-4 vitra-justify-center vitra-mt-4 vitra-flex-wrap" id="shape-morphs">
-          <div class="vitra-shape-morph vitra-shape-morph-sm"></div>
-          <div class="vitra-shape-morph"></div>
-        </div>
-      </div>
-
-      <!-- Gradient Rotate Border -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Gradient Rotate</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-gradient-rotate" data-target="#gradient-rotates" checked>
-            <label class="vitra-toggle-label" for="toggle-gradient-rotate"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: gradient rotate</span></span></label>
-          </span>
-        </div>
-        <p>Animated conic-gradient border using <code>@property --vitra-border-glow-angle</code> for smooth angle interpolation. Use <code>.vitra-gradient-rotate-fast</code> or <code>.vitra-gradient-rotate-slow</code> variants.</p>
-        <div class="vitra-flex vitra-gap-4 vitra-mt-4 vitra-flex-wrap vitra-justify-center" id="gradient-rotates">
-          <div class="vitra-gradient-rotate demo-rotate-box">
-            <div class="demo-rotate-inner">
-              <strong>Rotating Border</strong>
-              <p>4s per rotation</p>
-            </div>
-          </div>
-          <div class="vitra-gradient-rotate vitra-gradient-rotate-fast demo-rotate-box">
-            <div class="demo-rotate-inner">
-              <strong>Fast Spin</strong>
-              <p>2s per rotation</p>
-            </div>
-          </div>
-          <div class="vitra-gradient-rotate vitra-gradient-rotate-slow demo-rotate-box">
-            <div class="demo-rotate-inner">
-              <strong>Slow Spin</strong>
-              <p>8s per rotation</p>
+          <p class="vitra-text-secondary">A conic gradient on an oversized <code>::before</code> that turns with <code>transform</code>, masked by <code>::after</code>. It covers hosts of any proportion.</p>
+          <div class="cinematic-preview vitra-border-glow" id="cinematic-border-glow">
+            <div class="cinematic-overlay-content">
+              <strong>.vitra-border-glow</strong>
+              <span class="demo-preview-caption">One turn every 4 s</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Scroll Reveal -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>Scroll-Driven Reveal</h3>
-          <span class="demo-switch">
-            <input type="checkbox" class="vitra-toggle" id="toggle-scroll-reveal" data-target="#scroll-reveals" checked>
-            <label class="vitra-toggle-label" for="toggle-scroll-reveal"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: scroll-driven reveal</span></span></label>
-          </span>
+        <!-- Gradient Text -->
+        <div class="demo-card demo-fx-card">
+          <div class="demo-card-header">
+            <h3>Gradient text</h3>
+            <span class="vitra-badge vitra-badge-sm vitra-badge-glass">Static</span>
+          </div>
+          <p class="vitra-text-secondary">Two stops of the theme's hue through <code>background-clip: text</code>. It stopped shimmering in 2.0: clipped text can only move by repainting every glyph, every frame.</p>
+          <div class="demo-gradient-input">
+            <input type="text" class="vitra-input" id="gradient-text-input" aria-label="Gradient text content" value="Edit this text">
+          </div>
+          <p class="vitra-gradient-text demo-gradient-text-display" id="gradient-text-display">Edit this text</p>
         </div>
-        <p>Uses <code>animation-timeline: view()</code> for scroll-driven entry animations. Elements fade + slide as they enter the viewport. Progressive enhancement — falls back gracefully in unsupported browsers.</p>
-        <div class="vitra-grid vitra-mt-4 demo-reveal-grid" id="scroll-reveals">
-          <div class="vitra-card vitra-scroll-reveal"><h4>Fade Up</h4></div>
-          <div class="vitra-card vitra-scroll-reveal-left"><h4>From Left</h4></div>
-          <div class="vitra-card vitra-scroll-reveal-right"><h4>From Right</h4></div>
-          <div class="vitra-card vitra-scroll-reveal-scale"><h4>Scale In</h4></div>
-        </div>
-      </div>
 
-      <!-- Light-Dark Utility -->
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <h3>light-dark() Utility</h3>
+        <!-- Progress Ring -->
+        <div class="demo-card demo-fx-card">
+          <div class="demo-card-header">
+            <h3>Progress ring</h3>
+          </div>
+          <p class="vitra-text-secondary">A <code>conic-gradient</code> driven by <code>--vitra-progress-ring-value</code>, a registered property, so a change of value is a transition.</p>
+          <div class="vitra-flex vitra-gap-4 vitra-items-center vitra-justify-center vitra-flex-wrap">
+            <div class="vitra-progress-ring demo-ring-0" id="progress-ring-1" role="progressbar" aria-label="Demo ring 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="vitra-progress-ring-inner" id="progress-ring-label-1">0%</div>
+            </div>
+            <div class="vitra-progress-ring vitra-progress-ring-lg demo-ring-75" id="progress-ring-2" role="progressbar" aria-label="Demo ring 2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+              <div class="vitra-progress-ring-inner" id="progress-ring-label-2">75%</div>
+            </div>
+          </div>
+          <div class="vitra-flex vitra-gap-2 vitra-justify-center vitra-flex-wrap">
+            <button class="vitra-btn vitra-btn-sm vitra-btn-glass" data-ring="1" data-ring-to="85">Ring 1 &rarr; 85%</button>
+            <button class="vitra-btn vitra-btn-sm vitra-btn-glass" data-ring="2" data-ring-to="30">Ring 2 &rarr; 30%</button>
+            <button class="vitra-btn vitra-btn-sm vitra-btn-ghost" data-ring="1 2" data-ring-to="100">Both &rarr; 100%</button>
+          </div>
         </div>
-        <p>Native CSS <code>light-dark()</code> function for single-declaration theme switching. These boxes adapt automatically without <code>@media (prefers-color-scheme)</code>.</p>
-        <div class="vitra-flex vitra-gap-3 vitra-mt-4 vitra-flex-wrap">
-          <div class="vitra-light-dark-bg vitra-light-dark-text demo-mix-box">
-            <strong>light-dark bg/text</strong>
-            <p>Follows the theme's colour scheme</p>
+
+        <!-- Film grain -->
+        <div class="demo-card demo-fx-card">
+          <div class="demo-card-header">
+            <h3>Film grain</h3>
+            <span class="demo-switch">
+              <input type="checkbox" class="vitra-toggle" id="toggle-noise-overlay" checked>
+              <label class="vitra-toggle-label" for="toggle-noise-overlay"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: film grain over this page</span></span></label>
+            </span>
           </div>
-          <div class="vitra-color-mix-accent-subtle demo-mix-box">
-            <strong>color-mix accent</strong>
-            <p>15% accent + bg</p>
+          <p class="vitra-text-secondary"><code>.vitra-noise-overlay</code>: an SVG <code>feTurbulence</code> texture as a data URI, blended over the page. It is on over this whole page; switch it off and look at a flat area.</p>
+        </div>
+
+        <!-- Scroll Reveal -->
+        <div class="demo-card demo-fx-card demo-fx-wide">
+          <div class="demo-card-header">
+            <h3>Scroll-driven reveal</h3>
+            <span class="demo-switch">
+              <input type="checkbox" class="vitra-toggle" id="toggle-scroll-reveal" data-target="#scroll-reveals" checked>
+              <label class="vitra-toggle-label" for="toggle-scroll-reveal"><span><span class="demo-state-on">Active</span><span class="demo-state-off">Inactive</span><span class="vitra-sr-only">: scroll-driven reveal</span></span></label>
+            </span>
           </div>
-          <div class="vitra-color-mix-accent-surface demo-mix-box demo-mix-box-plain">
-            <strong>color-mix surface</strong>
-            <p>10% accent + surface</p>
+          <p class="vitra-text-secondary"><code>animation-timeline: view()</code>: the cards fade and slide as they enter the viewport, with no script. Browsers without scroll timelines show them in place.</p>
+          <div class="vitra-grid demo-reveal-grid" id="scroll-reveals">
+            <div class="vitra-card vitra-scroll-reveal"><h4>Fade up</h4></div>
+            <div class="vitra-card vitra-scroll-reveal-left"><h4>From left</h4></div>
+            <div class="vitra-card vitra-scroll-reveal-right"><h4>From right</h4></div>
+            <div class="vitra-card vitra-scroll-reveal-scale"><h4>Scale in</h4></div>
           </div>
         </div>
       </div>
@@ -1282,6 +1114,122 @@ drawer.open('#menu');</code></pre>
       </div>
     </div>
   </div>
+  <!-- ============================================================
+       UNDER THE HOOD
+       ============================================================ -->
+  <section id="under-the-hood" class="demo-section vitra-reveal">
+    <div class="vitra-container">
+      <h2 class="demo-section-title">Under the hood</h2>
+      <p class="vitra-text-secondary demo-section-desc">Current CSS with fallbacks, a script you can import by name, and a keyboard path through every component.</p>
+
+      <div class="demo-new-grid">
+        <!-- Drawer + one Esc, one layer -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>A real drawer</h3></div>
+          <p class="vitra-text-secondary"><code>Vitra.drawer</code> links a toggle to a <code>.vitra-drawer</code>: overlay, Esc, a focus trap, focus return, scroll lock and <code>inert</code> while closed. This site's mobile menu is one.</p>
+          <p class="vitra-text-secondary">Esc closes one layer at a time: a tooltip, then a menu, then the drawer or modal around it.</p>
+          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap">
+            <button class="vitra-btn vitra-btn-solid" data-vitra-drawer-toggle="#demo-drawer" aria-controls="demo-drawer" aria-expanded="false">Open the drawer</button>
+          </div>
+        </div>
+
+        <!-- Keyboard -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>Menus from the keyboard</h3></div>
+          <p class="vitra-text-secondary">Focus the button and press <kbd>&darr;</kbd>: the menu opens on its first item. Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move, <kbd>Esc</kbd> closes it and returns to the button, <kbd>Tab</kbd> closes it and moves on.</p>
+          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap vitra-items-center">
+            <div class="vitra-dropdown" id="kbd-dropdown">
+              <button class="vitra-btn vitra-btn-glass" data-vitra-dropdown-toggle aria-haspopup="true" aria-expanded="false">Actions</button>
+              <div class="vitra-dropdown-menu">
+                <button class="vitra-dropdown-item" data-pick="Edit">Edit</button>
+                <button class="vitra-dropdown-item" data-pick="Duplicate">Duplicate</button>
+                <button class="vitra-dropdown-item" data-pick="Archive">Archive</button>
+              </div>
+            </div>
+            <p class="demo-pick-result vitra-text-secondary" id="kbd-dropdown-result" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- Motion off the main thread -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>Motion off the main thread</h3></div>
+          <p class="vitra-text-secondary">Every loop that is left animates <code>transform</code> or <code>opacity</code>, so nothing repaints per frame, and every one pauses while it is offscreen.</p>
+          <div class="demo-motion-live">
+            <div class="vitra-progress" role="progressbar" aria-label="Animated progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="vitra-progress-bar vitra-progress-bar-animated demo-w-70"></div></div>
+            <div class="vitra-progress-ring vitra-progress-ring-indeterminate" role="progressbar" aria-label="Indeterminate progress ring"><div class="vitra-progress-ring-inner"></div></div>
+          </div>
+          <dl class="demo-stat-list">
+            <div><dt>Animated progress bar</dt><dd>180 &rarr; 0 paints/s</dd></div>
+            <div><dt>Indeterminate ring</dt><dd>181 &rarr; 0 paints/s</dd></div>
+          </dl>
+          <p class="demo-note vitra-text-secondary">1.13.5 &rarr; 1.14.0, headless Chromium, one section on screen.</p>
+        </div>
+
+        <!-- CSS pieces -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>CSS in pieces, script by name</h3></div>
+          <p class="vitra-text-secondary">The bundle is also built as three pieces, so a page without scenery or effects can leave them out. Load order does not matter.</p>
+          <dl class="demo-stat-list">
+            <div><dt><code>vitra.core.min.css</code></dt><dd>13.3 kB</dd></div>
+            <div><dt><code>vitra.scenery.min.css</code></dt><dd>5.0 kB</dd></div>
+            <div><dt><code>vitra.effects.min.css</code></dt><dd>1.7 kB</dd></div>
+          </dl>
+          <p class="demo-note vitra-text-secondary">Brotli. <code>scenery</code> and <code>effects</code> need <code>core</code>; all three (20.0 kB) cost more than the 18.6 kB bundle, so use them to leave one out.</p>
+          <p class="vitra-text-secondary">An ES module with one export per module, a CommonJS build and TypeScript types. Install from GitHub: Vitra is not on the npm registry.</p>
+          <pre class="demo-new-code"><code>npm install \
+  github:DesvoSoft/Vitra#v2.0.0
+
+import { theme, drawer } from 'vitra-css';
+drawer.open('#menu');</code></pre>
+          <p class="demo-note vitra-text-secondary">Importing still runs the auto-init, so the package is not side-effect free.</p>
+        </div>
+
+        <!-- Popover API -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>Popover and @starting-style</h3></div>
+          <p class="vitra-text-secondary">A <code>popover</code> element opened by <code>popovertarget</code>: it sits in the top layer, and Esc or a click outside closes it. No script.</p>
+          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap">
+            <button class="vitra-btn vitra-btn-solid" popovertarget="popover-demo">Open popover</button>
+          </div>
+          <div id="popover-demo" class="vitra-glass demo-popover" popover>
+            <h4 class="demo-popover-title">Popover content</h4>
+            <p>This panel uses the Popover API with <code>@starting-style</code> for its entry. Press Esc or click outside to close it.</p>
+            <button class="vitra-btn vitra-btn-sm vitra-btn-ghost" popovertarget="popover-demo" popovertargetaction="hide">Close</button>
+          </div>
+          <p class="vitra-text-secondary">Modal, drawer, toast and menu arrive from an entry state declared in CSS, on a spring.</p>
+          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap">
+            <button class="vitra-btn vitra-btn-solid" id="starting-style-toggle" aria-expanded="false" aria-controls="starting-style-panel">Toggle panel</button>
+          </div>
+          <div id="starting-style-panel" class="starting-panel" hidden>
+            <p>This panel appears with an <code>@starting-style</code> entry: opacity 0 to 1 and 10 px of travel.</p>
+          </div>
+        </div>
+
+        <!-- Colour functions -->
+        <div class="demo-card demo-new-card">
+          <div class="demo-card-header"><h3>oklch(), light-dark(), color-mix()</h3></div>
+          <p class="vitra-text-secondary">A perceptually even ramp of the accent hue, and boxes that follow the theme's colour scheme in one declaration.</p>
+          <div class="demo-oklch">
+            <div class="demo-oklch-ramp" role="img" aria-label="oklch lightness ramp of the accent hue, from 50% to 90%">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="demo-oklch-caption">oklch lightness ramp of <code>--vitra-color-accent-h</code></span>
+          </div>
+          <div class="vitra-flex vitra-gap-3 vitra-flex-wrap">
+            <div class="vitra-light-dark-bg vitra-light-dark-text demo-mix-box">
+              <strong>light-dark</strong>
+              <p>Follows the scheme</p>
+            </div>
+            <div class="vitra-color-mix-accent-subtle demo-mix-box">
+              <strong>color-mix</strong>
+              <p>15% accent</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   </main>
 
   <!-- ============================================================
@@ -1303,12 +1251,11 @@ drawer.open('#menu');</code></pre>
           <h2 class="footer-heading">Framework</h2>
           <ul>
             <li><a href="#quick-start">Quick Start</a></li>
-            <li><a href="#whats-new">What's new</a></li>
-            <li><a href="#cinematic">Cinematic</a></li>
+            <li><a href="#light">One light</a></li>
             <li><a href="#scenery">Scenery</a></li>
             <li><a href="#themes">Themes</a></li>
-            <li><a href="#modern-css">Modern CSS</a></li>
-            <li><a href="#shaders">Shaders</a></li>
+            <li><a href="#effects">Effects</a></li>
+            <li><a href="#under-the-hood">Under the hood</a></li>
             <li><a href="#components">Components</a></li>
           </ul>
         </div>
@@ -1324,13 +1271,13 @@ drawer.open('#menu');</code></pre>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 DesvoSoft — Vitra CSS v1.14.2 · MIT License</p>
+        <p>© 2026 DesvoSoft — Vitra CSS v2.0.0 · MIT License</p>
       </div>
     </div>
   </footer>
 
   <!-- Framework JS -->
-  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>
   <script src="demo.js" defer></script>
 </body>
 </html>

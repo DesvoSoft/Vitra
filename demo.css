@@ -414,32 +414,6 @@ kbd {
   color: var(--vitra-color-text-secondary);
 }
 
-/* Keep glow orbs within cinematic preview boundaries */
-#cinematic-glow-orbs {
-  position: relative;
-  overflow: hidden;
-}
-
-#cinematic-glow-orbs .vitra-glow-orb {
-  position: absolute;
-}
-
-.demo-orb-1 { --vitra-glow-size: 200px; --vitra-glow-opacity: 0.15; }
-.demo-orb-2 { --vitra-glow-size: 160px; --vitra-glow-opacity: 0.12; }
-.demo-orb-3 { --vitra-glow-size: 240px; --vitra-glow-opacity: 0.1; }
-
-/* Border glow cinematic demo */
-#cinematic-border-glow {
-  --vitra-border-glow-angle: 0deg;
-}
-
-/* The mesh-gradient preview: .vitra-gradient-bg is position: fixed by
-   design (a full-page backdrop). Inside this demo box that resolved
-   against the whole section - a 2000px-tall animated layer hiding
-   behind the page. Pin it to its preview instead. */
-#cinematic-gradient-bg { position: relative; overflow: hidden; }
-#cinematic-gradient-bg .vitra-gradient-bg { position: absolute; }
-
 .demo-gradient-input {
   margin: var(--vitra-space-4) 0;
 }
@@ -457,9 +431,8 @@ kbd {
 }
 
 /* "Active" switches: .demo-off on the preview says what off means */
-#cinematic-gradient-bg.demo-off .vitra-gradient-bg,
-#cinematic-glow-orbs.demo-off .vitra-glow-orb,
-.vitra-noise-overlay.demo-off {
+.vitra-noise-overlay.demo-off,
+#fx-aurora.demo-off .vitra-aurora-bg {
   display: none;
 }
 
@@ -470,19 +443,6 @@ kbd {
 #cinematic-border-glow.demo-off::before,
 #cinematic-border-glow.demo-off::after {
   display: none;
-}
-
-#shape-morphs.demo-off .vitra-shape-morph {
-  animation-play-state: paused;
-  opacity: 0.3;
-}
-
-#gradient-rotates.demo-off .vitra-gradient-rotate {
-  opacity: 0.4;
-}
-
-#gradient-rotates.demo-off .vitra-gradient-rotate::before {
-  animation-play-state: paused;
 }
 
 #scroll-reveals.demo-off > * {
@@ -723,23 +683,6 @@ kbd {
    Modern CSS Section
    ============================================ */
 
-.modern-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: var(--vitra-space-4);
-}
-
-.modern-grid .demo-card {
-  margin-bottom: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.modern-grid .demo-card > *:last-child {
-  margin-top: auto;
-}
-
 /* Native popover: centred in the top layer by the browser */
 .demo-popover {
   max-width: min(320px, calc(100vw - 2 * var(--vitra-space-4)));
@@ -833,23 +776,6 @@ kbd {
 
 .demo-ring-animated {
   transition: --vitra-progress-ring-value 1.2s var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
-}
-
-.demo-rotate-box {
-  width: 100%;
-  max-width: 250px;
-  padding: var(--vitra-space-4);
-}
-
-.demo-rotate-inner {
-  position: relative;
-  z-index: 1;
-}
-
-.demo-rotate-inner p {
-  margin: var(--vitra-space-2) 0 0;
-  font-size: 0.85rem;
-  color: var(--vitra-color-text-secondary);
 }
 
 .demo-reveal-grid {
@@ -1734,8 +1660,7 @@ p.demo-field-label {
     padding: var(--vitra-space-4);
   }
 
-  .demo-grid,
-  .modern-grid {
+  .demo-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1881,4 +1806,123 @@ p.demo-field-label {
 @media (prefers-reduced-motion: reduce) {
   .demo-hero > .vitra-container > * { animation: none; }
   .demo-bloom-chip { transition: none; }
+}
+
+/* ============================================
+   ONE LIGHT (2.0)
+   A band on a still atmosphere: notes on the left, a specimen of
+   lit components on the right.
+   ============================================ */
+
+/* The atmosphere is its own layer under the content, so the
+   alternating section tint does not paint over it */
+.demo-section.demo-band { background: none; }
+
+.demo-band-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.demo-band > .vitra-container { position: relative; }
+
+.demo-light {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: var(--vitra-space-8);
+  align-items: start;
+}
+
+.demo-light-notes {
+  display: grid;
+  gap: var(--vitra-space-6);
+}
+
+.demo-light-note h3 {
+  margin-bottom: var(--vitra-space-1);
+  font-size: var(--vitra-font-size-lg);
+}
+
+.demo-light-note p { margin: 0; }
+.demo-light-note .demo-bloom { margin-top: var(--vitra-space-3); }
+
+.demo-specimen {
+  gap: var(--vitra-space-4);
+  padding: var(--vitra-space-6);
+}
+
+.demo-specimen-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vitra-space-2) var(--vitra-space-3);
+}
+
+.demo-specimen-field {
+  display: grid;
+  gap: var(--vitra-space-1);
+}
+
+.demo-specimen .vitra-progress { margin: 0; }
+
+/* The two radios wrap as one item, never one alone on a line */
+.demo-specimen-pair {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--vitra-space-2) var(--vitra-space-3);
+}
+
+@media (max-width: 900px) {
+  .demo-light { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .demo-specimen { padding: var(--vitra-space-3); }
+}
+
+/* ============================================
+   EFFECTS
+   A grid of small live tiles instead of one full-width card each
+   ============================================ */
+
+.demo-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--vitra-space-6);
+  align-items: stretch;
+}
+
+.demo-fx-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vitra-space-3);
+  margin-bottom: 0;
+}
+
+.demo-fx-card .demo-card-header { margin: 0; }
+
+/* Title and switch share one line in a narrow tile */
+.demo-fx-card .demo-card-header { flex-wrap: nowrap; }
+.demo-fx-card .demo-card-header h3 { font-size: var(--vitra-font-size-lg); }
+.demo-fx-card > p { margin: 0; }
+
+/* The preview sits at the foot of its tile, whatever the length of the text above it */
+.demo-fx-card > .cinematic-preview {
+  min-height: 160px;
+  margin-top: auto;
+}
+
+.demo-fx-card > .vitra-flex:first-of-type { margin-top: auto; }
+.demo-fx-card .demo-gradient-input { margin: auto 0 0; }
+
+@media (min-width: 720px) {
+  .demo-fx-wide { grid-column: 1 / -1; }
+}
+
+/* .vitra-aurora-bg paints at z-index -1: keep that inside its preview */
+#fx-aurora { isolation: isolate; }
+
+.demo-fx-pane {
+  padding: var(--vitra-space-2) var(--vitra-space-4);
+  font-size: var(--vitra-font-size-sm);
 }

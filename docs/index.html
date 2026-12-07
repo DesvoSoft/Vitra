@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Vitra CSS documentation — install, themes, components and JavaScript API</title>
-  <meta name="description" content="How to install Vitra CSS 1.14 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
+  <meta name="description" content="How to install Vitra CSS 2.0 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://desvosoft.github.io/Vitra/docs/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vitra CSS">
   <meta property="og:title" content="Vitra CSS documentation — install, themes, components and JavaScript API">
-  <meta property="og:description" content="How to install Vitra CSS 1.14 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
+  <meta property="og:description" content="How to install Vitra CSS 2.0 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
   <meta property="og:url" content="https://desvosoft.github.io/Vitra/docs/">
   <meta property="og:image" content="https://desvosoft.github.io/Vitra/social-card.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,18 +22,18 @@
   <meta property="og:image:alt" content="Vitra CSS: the headline over a night mountain landscape with a full moon">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vitra CSS documentation — install, themes, components and JavaScript API">
-  <meta name="twitter:description" content="How to install Vitra CSS 1.14 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
+  <meta name="twitter:description" content="How to install Vitra CSS 2.0 from the CDN or GitHub, theme it, use its components, drawer, modal and toast modules, and configure it with data-config.">
   <meta name="twitter:image" content="https://desvosoft.github.io/Vitra/social-card.jpg">
   <meta name="twitter:image:alt" content="Vitra CSS: the headline over a night mountain landscape with a full moon">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">
   <link rel="stylesheet" href="docs.css">
 </head>
 <body class="docs-body">
 
   <header class="docs-header vitra-glass">
     <a class="docs-wordmark" href="../">Vitra <span class="docs-wordmark-dot">·</span> Docs</a>
-    <span class="vitra-badge vitra-badge-sm vitra-badge-primary docs-version-badge">v1.14.2</span>
+    <span class="vitra-badge vitra-badge-sm vitra-badge-primary docs-version-badge">v2.0.0</span>
     <nav class="docs-header-links" aria-label="Site">
       <a href="../" class="docs-header-link">Demo</a>
       <a href="https://github.com/DesvoSoft/Vitra" class="docs-header-link" rel="noopener">GitHub</a>
@@ -100,7 +100,7 @@
         <h1 class="docs-hero-title">Vitra CSS</h1>
         <p class="docs-hero-tagline">Premium glassmorphism, directional particles, ambient scenery and smooth motion — CSS-only core, optional JS, zero dependencies.</p>
         <p class="docs-hero-badges">
-          <span class="vitra-badge vitra-badge-primary">v1.14.2</span>
+          <span class="vitra-badge vitra-badge-primary">v2.0.0</span>
           <span class="vitra-badge">CSS-only core</span>
           <span class="vitra-badge">0 dependencies</span>
         </p>
@@ -109,7 +109,7 @@
       <section id="introduction" class="docs-section">
         <h2>Introduction</h2>
         <p>Vitra is a lightweight, zero-dependency CSS framework built around glassmorphism, directional particles, ambient scenery, and smooth motion. The core is pure CSS: themes, glass surfaces, layout, components, and utilities all work from a single stylesheet.</p>
-        <p>The stylesheet is 18.9&nbsp;kB brotli. JavaScript is optional and progressive: a 7.5&nbsp;kB (brotli) script adds interactive behavior — theme persistence, modals, drawers, tooltips, toasts, dropdowns, particles — but nothing in the CSS depends on it. If the script never loads, every component still renders and the page stays usable.</p>
+        <p>The stylesheet is 18.6&nbsp;kB brotli. JavaScript is optional and progressive: a 7.3&nbsp;kB (brotli) script adds interactive behavior — theme persistence, modals, drawers, tooltips, toasts, dropdowns, particles — but nothing in the CSS depends on it. If the script never loads, every component still renders and the page stays usable.</p>
         <p>This page is built with Vitra itself: the glass header and sidebar, the badges, the tabs below, the drawer behind the menu button on a phone, the toast you'll see when you copy a snippet. Switch the theme from the header dropdown and the whole page re-colors. For a full visual tour, see the <a href="../">interactive demo</a>.</p>
       </section>
 
@@ -124,18 +124,18 @@
             <div class="vitra-tabs-panel vitra-active" role="tabpanel" id="install-cdn" aria-labelledby="install-cdn-tab">
               <p>Add the stylesheet to <code>&lt;head&gt;</code>:</p>
               <div class="docs-code">
-                <pre data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous"&gt;</code></pre>
+                <pre data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous"&gt;</code></pre>
               </div>
               <p>Optionally add the script before <code>&lt;/body&gt;</code> — it enables modals, tooltips, toasts, dropdowns, particles, and theme persistence:</p>
               <div class="docs-code">
-                <pre data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
+                <pre data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
               </div>
-              <p>Always pin a version tag (<code>@v1.14.2</code>). The <code>integrity</code> hash makes the browser refuse the file if it ever differs from the release; the hashes of every distributed file are in <code>dist/SRI.txt</code> on the tag.</p>
+              <p>Always pin a version tag (<code>@v2.0.0</code>). The <code>integrity</code> hash makes the browser refuse the file if it ever differs from the release; the hashes of every distributed file are in <code>dist/SRI.txt</code> on the tag.</p>
             </div>
             <div class="vitra-tabs-panel" role="tabpanel" id="install-git" aria-labelledby="install-git-tab">
               <p>Vitra is not published on the npm registry: install it from GitHub, pinned to a tag. A registry package named <code>vitra-css</code> is not this project.</p>
               <div class="docs-code">
-                <pre data-copy='npm install github:DesvoSoft/Vitra#v1.14.2'><code>npm install github:DesvoSoft/Vitra#v1.14.2</code></pre>
+                <pre data-copy='npm install github:DesvoSoft/Vitra#v2.0.0'><code>npm install github:DesvoSoft/Vitra#v2.0.0</code></pre>
               </div>
               <p>Then import the stylesheet and, if you need interactivity, the modules by name:</p>
               <div class="docs-code">
@@ -151,9 +151,9 @@ import { theme, drawer } from 'vitra-css';</code></pre>
         <div class="docs-table-wrap">
         <table>
             <tr><th>File</th><th>Use</th></tr>
-            <tr><td><code>vitra.min.css</code></td><td>Everything visual (18.9&nbsp;kB brotli). Required.</td></tr>
+            <tr><td><code>vitra.min.css</code></td><td>Everything visual (18.6&nbsp;kB brotli). Required.</td></tr>
             <tr><td><code>vitra.core.min.css</code>, <code>vitra.scenery.min.css</code>, <code>vitra.effects.min.css</code></td><td>The same rules in three pieces, to leave out the scenery or the effects. <code>scenery</code> and <code>effects</code> need <code>core</code>; loading all three costs more than the bundle.</td></tr>
-            <tr><td><code>vitra.min.js</code></td><td>Interactive components and theme persistence (7.5&nbsp;kB brotli). Optional.</td></tr>
+            <tr><td><code>vitra.min.js</code></td><td>Interactive components and theme persistence (7.3&nbsp;kB brotli). Optional.</td></tr>
             <tr><td><code>vitra.esm.js</code> / <code>vitra.cjs</code></td><td>The same modules for bundlers, as named exports. Importing runs the auto-init, so the package is not side-effect free and is not tree-shaken.</td></tr>
         </table>
         </div>
@@ -583,8 +583,8 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
         </div>
         <p>Toggles are bound automatically from <code>[data-vitra-drawer-toggle]</code> (see <a href="#c-drawer">Drawer</a>). Only one drawer is open at a time.</p>
 
-        <h3>Vitra.dropdown / Vitra.ripple / Vitra.spotlight</h3>
-        <p>Behavior modules with <code>init()</code> / <code>destroy()</code>. They initialize automatically (see <a href="#data-config">data-config</a>): dropdowns from <code>[data-vitra-dropdown-toggle]</code>, ripple from <code>.vitra-ripple</code> elements, spotlight cursor-tracking from <code>.vitra-spotlight</code>. Dropdowns work from the keyboard: <kbd>&darr;</kbd> on the toggle opens the menu, the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between items, <kbd>Esc</kbd> closes it.</p>
+        <h3>Vitra.dropdown / Vitra.spotlight</h3>
+        <p>Behavior modules with <code>init()</code> / <code>destroy()</code>. They initialize automatically (see <a href="#data-config">data-config</a>): dropdowns from <code>[data-vitra-dropdown-toggle]</code>, spotlight cursor-tracking from <code>.vitra-spotlight</code>. Dropdowns work from the keyboard: <kbd>&darr;</kbd> on the toggle opens the menu, the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between items, <kbd>Esc</kbd> closes it.</p>
 
         <h3>Vitra.scenery</h3>
         <div class="docs-table-wrap">
@@ -597,7 +597,7 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
         </div>
 
         <h3>Vitra.motionGuard</h3>
-        <p><code>init()</code> / <code>observe(el)</code> / <code>destroy()</code>. Pauses ambient loops — scenery, glow orbs, aurora, mesh gradient, gradient text, particles, spinners, skeletons, animated progress bars — while they are outside the viewport. Initializes automatically; skipped under reduced motion, where those animations are already off. It does not watch the DOM: call <code>observe(el)</code> for an element you add later.</p>
+        <p><code>init()</code> / <code>observe(el)</code> / <code>destroy()</code>. Pauses ambient loops — scenery, aurora, border glow, particles, spinners, skeletons, animated progress bars, indeterminate rings — while they are outside the viewport. Initializes automatically; skipped under reduced motion, where those animations are already off. It does not watch the DOM: call <code>observe(el)</code> for an element you add later.</p>
 
         <h3>Vitra.destroyAll()</h3>
         <p>Tears down every module — removes all listeners and injected nodes. Useful in SPAs on route teardown.</p>
@@ -620,14 +620,13 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
 }'&gt;</code></pre>
         </div>
         <h3>Defaults</h3>
-        <p><strong>ripple, toast, tooltip, drawer, dropdown, spotlight, scenery and motionGuard initialize by default</strong> — with or without a <code>data-config</code> element. Setting a module to <code>false</code> opts out. <code>theme</code>, <code>particles</code>, and <code>reveal</code> are opt-in: they only run when their key is present.</p>
+        <p><strong>toast, tooltip, drawer, dropdown, spotlight, scenery and motionGuard initialize by default</strong> — with or without a <code>data-config</code> element. Setting a module to <code>false</code> opts out. <code>theme</code>, <code>particles</code>, and <code>reveal</code> are opt-in: they only run when their key is present.</p>
         <div class="docs-table-wrap">
         <table>
           <tr><th>Key</th><th>Default</th><th>Value</th></tr>
           <tr><td><code>theme</code></td><td>off</td><td>Theme name, or <code>init()</code> options object.</td></tr>
           <tr><td><code>particles</code></td><td>off</td><td><code>true</code>, or <code>spawn()</code> options with <code>count</code>.</td></tr>
           <tr><td><code>reveal</code></td><td>off</td><td><code>true</code>, or <code>init()</code> options object.</td></tr>
-          <tr><td><code>ripple</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
           <tr><td><code>toast</code></td><td>on</td><td><code>false</code> to skip creating the live region on load.</td></tr>
           <tr><td><code>tooltip</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
           <tr><td><code>drawer</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
@@ -669,7 +668,7 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous"></script>
   <script src="docs.js"></script>
 </body>
 </html>
