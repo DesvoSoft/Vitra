@@ -454,6 +454,7 @@
   }
 
   .vitra-toggle + .vitra-toggle-label {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--vitra-space-2);
@@ -470,42 +471,57 @@
     height: 24px;
     flex-shrink: 0;
     background-color: var(--vitra-color-surface);
-
-    /* The thumb is a painted dot on the track: no extra element, and it
-       only repaints when the switch flips. */
-    background-image: radial-gradient(circle closest-side, var(--vitra-color-text-secondary) 88%, transparent 96%);
-    background-repeat: no-repeat;
-    background-size: 18px 18px;
-    background-position: 3px 50%;
     border: 1px solid var(--vitra-color-border-control);
     border-radius: var(--vitra-radius-full);
     box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
 
-    /* The thumb is thrown across and settles (a spring); colours just fade */
+    /* Track colours just fade. The thumb is a pseudo-element that moves
+       with transform (below), so the spring never repaints the track. */
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                background-position var(--vitra-duration-spring) var(--vitra-ease-spring),
-                background-size var(--vitra-duration-fast) var(--vitra-ease-out),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
-    position: relative;
+  }
+
+  /* Thumb: 18px dot, 4px inset from the track's border box, thrown 20px
+     across on check (44 - 2 border - 2 * 3 gap - 18 = 18? the track keeps
+     its content-box size, so 20px reaches the same 3px inner gap). */
+  .vitra-toggle-label::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background-color: var(--vitra-color-text-secondary);
+    transform: translateX(0);
+    transform-origin: left center;
+    transition: transform var(--vitra-duration-spring) var(--vitra-ease-spring),
+                background-color var(--vitra-duration-normal) var(--vitra-ease-luxury);
+    pointer-events: none;
   }
 
   .vitra-toggle:checked + .vitra-toggle-label::before {
     background-color: var(--vitra-color-accent);
-    background-image: radial-gradient(circle closest-side, var(--vitra-color-text-inverse) 88%, transparent 96%);
-    background-position: 23px 50%;
     box-shadow:
       inset 0 2px 3px -1px var(--vitra-shade),
       0 0 12px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
   }
 
-  /* Held down, the thumb squashes towards the side it is about to leave for */
-  .vitra-toggle-label:active::before {
-    background-size: 23px 18px;
+  .vitra-toggle:checked + .vitra-toggle-label::after {
+    background-color: var(--vitra-color-text-inverse);
+    transform: translateX(20px);
   }
 
-  .vitra-toggle:checked + .vitra-toggle-label:active::before {
-    background-position: 18px 50%;
+  /* Held down, the thumb squashes towards the side it is about to leave for */
+  .vitra-toggle-label:active::after {
+    transform: scaleX(1.28);
+  }
+
+  .vitra-toggle:checked + .vitra-toggle-label:active::after {
+    transform: translateX(17px) scaleX(1.28);
   }
 
   .vitra-toggle:focus-visible + .vitra-toggle-label::before {
@@ -609,11 +625,6 @@
     .vitra-checkbox input[type="checkbox"]:checked::before {
       content: none;
     }
-  }
-
-  .vitra-radio:hover,
-  .vitra-checkbox:hover {
-    color: var(--vitra-color-text-primary);
   }
 
   .vitra-radio input[type="radio"]:focus-visible,
@@ -936,9 +947,11 @@
                 color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-drawer-close:hover {
-    background-color: var(--vitra-color-surface-hover);
-    color: var(--vitra-color-text-primary);
+  @media (hover: hover) {
+    .vitra-drawer-close:hover {
+      background-color: var(--vitra-color-surface-hover);
+      color: var(--vitra-color-text-primary);
+    }
   }
 
   /* --- DRAWER BODY --- */
@@ -960,9 +973,11 @@
                 background-color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-drawer-link:hover {
-    color: var(--vitra-color-text-primary);
-    background-color: var(--vitra-color-surface-hover);
+  @media (hover: hover) {
+    .vitra-drawer-link:hover {
+      color: var(--vitra-color-text-primary);
+      background-color: var(--vitra-color-surface-hover);
+    }
   }
 
   .vitra-drawer-link.active {
@@ -1204,10 +1219,12 @@
     }
   }
 
-  .vitra-modal-close:hover {
-    color: var(--vitra-color-text-primary);
-    background-color: var(--vitra-color-surface-hover);
-    border-color: var(--vitra-color-border-hover);
+  @media (hover: hover) {
+    .vitra-modal-close:hover {
+      color: var(--vitra-color-text-primary);
+      background-color: var(--vitra-color-surface-hover);
+      border-color: var(--vitra-color-border-hover);
+    }
   }
 
   .vitra-modal-close:focus-visible {
@@ -1698,10 +1715,12 @@
                 border-bottom-color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-tab:hover,
-  .vitra-tabs-tab:hover {
-    color: var(--vitra-color-text-primary);
-    background-color: var(--vitra-color-surface-hover);
+  @media (hover: hover) {
+    .vitra-tab:hover,
+    .vitra-tabs-tab:hover {
+      color: var(--vitra-color-text-primary);
+      background-color: var(--vitra-color-surface-hover);
+    }
   }
 
   .vitra-tab:focus-visible,
@@ -2106,7 +2125,9 @@
     cursor: pointer;
   }
 
-  .vitra-toast-close:hover { color: var(--vitra-color-text-primary); }
+  @media (hover: hover) {
+    .vitra-toast-close:hover { color: var(--vitra-color-text-primary); }
+  }
 
   .vitra-toast-close:focus-visible {
     outline: 2px solid var(--vitra-color-accent);
@@ -2204,7 +2225,13 @@
                 color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-dropdown-item:hover,
+  @media (hover: hover) {
+    .vitra-dropdown-item:hover {
+      background: var(--vitra-color-surface-hover);
+      color: var(--vitra-color-text-primary);
+    }
+  }
+
   .vitra-dropdown-item:focus-visible {
     background: var(--vitra-color-surface-hover);
     color: var(--vitra-color-text-primary);
@@ -2582,9 +2609,11 @@
                 background-color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-alert-dismiss:hover {
-    color: var(--vitra-color-text-primary);
-    background-color: var(--vitra-color-surface-hover);
+  @media (hover: hover) {
+    .vitra-alert-dismiss:hover {
+      color: var(--vitra-color-text-primary);
+      background-color: var(--vitra-color-surface-hover);
+    }
   }
 
   .vitra-alert-dismiss:focus-visible {
@@ -2641,8 +2670,10 @@
     color: var(--vitra-color-text-secondary);
   }
 
-  .vitra-table tbody tr:hover {
-    background: color-mix(in srgb, var(--vitra-color-surface) 55%, transparent);
+  @media (hover: hover) {
+    .vitra-table tbody tr:hover {
+      background: color-mix(in srgb, var(--vitra-color-surface) 55%, transparent);
+    }
   }
 
   .vitra-table tbody tr:last-child td {
@@ -2771,6 +2802,7 @@
     .vitra-dropdown-menu[popover]:popover-open,
     .vitra-progress-bar,
     .vitra-toggle-label::before,
+    .vitra-toggle-label::after,
     .vitra-tab,
     .vitra-tab-panel {
       transition: none !important;

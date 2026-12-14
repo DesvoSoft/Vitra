@@ -12,7 +12,7 @@ Vitra gets one look: a light model shared by every surface. In exchange, the eff
 
 - **Removed classes**: `.vitra-gradient-bg`, `.vitra-glow-orb` (`-1`, `-2`, `-3`), `.vitra-hero-spotlight`, `.vitra-shape-morph` (`-sm`, `-lg`), `.vitra-gradient-rotate` (`-fast`, `-slow`, `-double`, `.vitra-gradient-rotate-layer`), `.vitra-noise-overlay-animated` (the static `.vitra-noise-overlay` stays), `.vitra-tilt-card`, `.vitra-page-enter`, `.vitra-ripple` and `.vitra-ripple-effect`.
 - **Removed keyframes**: `vitra-mesh-shift`, `vitra-breathe`, `vitra-gradient-shift`, `vitra-text-shift`.
-- **Removed tokens**: `--vitra-border-glow-angle`, `--vitra-shape-morph-duration`, and the `@property` registrations of `--vitra-border-glow-angle` and `--vitra-noise-opacity` (the `--vitra-noise-opacity` token itself stays).
+- **Removed tokens**: `--vitra-border-glow-angle`, `--vitra-shape-morph-duration`, and the `@property` registrations of `--vitra-border-glow-angle`, `--vitra-noise-opacity` (the `--vitra-noise-opacity` token itself stays) and `--vitra-progress-ring-value` (the token itself stays; value changes apply in one frame instead of animating the conic gradient every frame).
 - **Removed JS**: the `Vitra.ripple` module, the `ripple` named export, the `RippleModule` type and the `"ripple"` `data-config` key. Buttons have their own press feedback in CSS, so nothing replaces it.
 - **`.vitra-gradient-text`** is now a static two-stop gradient. It no longer animates and no longer needs `motionGuard`.
 
@@ -55,7 +55,11 @@ Vitra gets one look: a light model shared by every surface. In exchange, the eff
 - **`backdrop-filter` guards** include `-webkit-backdrop-filter`, and manual `-webkit-backdrop-filter` declarations were removed so lightningcss emits both prefixed and unprefixed properties (the minifier had dropped `backdrop-filter: none` when both were written).
 - **Hover gates**: navbar brand/link, spotlight, hover-glow, hover-accent-line and plain links sit under `@media (hover: hover)`; `:focus-visible` keeps the keyboard equivalent.
 - **JS cleanup**: reveal tracks and clears stagger timers on `reset()`/`destroy()`/re-`init()`; dropdown removes popover `toggle` listeners on `destroy()`; tooltip cancels its post-insert fade timer on `hide()`; `motionGuard.observe()` before `init()` queues instead of being lost; `motionGuard.init()` no longer skips under reduced motion so runtime OS changes are observed; `Vitra.scenery.destroy()` removes its timer, listeners, inline transforms and classes.
-- **Sizes**: budgets raised for 2.0 (`vitra.min.css` 21 kB / 19.6 kB actual, `vitra.min.js` 9 kB / 8.7 kB, `vitra.esm.js` 12 kB / 11.6 kB; core 14.5 kB / 13.9 kB, scenery 5.75 kB / 5.3 kB).
+- **Progress ring values apply in one frame.** Removed `@property --vitra-progress-ring-value` and the gradient transition; the indeterminate ring still spins a pseudo-element with `transform`. The **toggle thumb** is now a `::after` dot moved with `transform` (spring) and `scaleX` while pressed, so the track no longer repaints `background-position`/`background-size`.
+- **All remaining hover states are gated under `(hover: hover)`**: `.vitra-hover:*` utilities, drawer/close links, modal close, tabs, toast close, dropdown items, alert dismiss and table rows; dead `.vitra-radio:hover`/`.vitra-checkbox:hover` removed. `:focus-visible` equivalents remain.
+- **No-JS tabs and dropdowns**: under `scripting: none` every `.vitra-tab-panel` is visible and a classic `.vitra-dropdown` opens on `:focus-within`; native `[popover]` and `[open]`/`<dialog>` continue working without script.
+- **`.vitra-scenery-host` restores `pointer-events: auto`** for its copy (decorative layers keep `pointer-events: none`), so links and buttons inside a hero that is also the scene are clickable.
+- **Sizes**: budgets raised for 2.0 (`vitra.min.css` 21 kB / 19.6 kB actual, `vitra.min.js` 9 kB / 8.7 kB, `vitra.esm.js` 12 kB / 11.6 kB; core 14.5 kB / 14.0 kB, scenery 5.75 kB / 5.3 kB).
 
 ### Fixed
 

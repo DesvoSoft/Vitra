@@ -198,14 +198,6 @@
     --vitra-noise-opacity: 0.035;
   }
 
-  /* @property registrations for smooth CSS shader animations */
-  @property --vitra-progress-ring-value {
-    syntax: '<percentage>';
-    inherits: true;
-    initial-value: 0%;
-  }
-
-
   /* Base body styles using token values */
   body {
     background-color: var(--vitra-color-bg);

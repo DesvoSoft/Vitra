@@ -40,7 +40,9 @@
      PROGRESS RING
      Circular progress indicator using conic-gradient.
      Set --vitra-progress-ring-value as a percentage.
-     Smooth animation via @property registration.
+     Value changes apply in one frame: transitioning the registered
+     property repainted the conic gradient on every frame (the same
+     reason the indeterminate ring uses a rotating pseudo-element).
      ============================================ */
 
   .vitra-progress-ring {
@@ -57,7 +59,6 @@
       var(--vitra-color-surface) var(--vitra-progress-ring-value, 0%),
       var(--vitra-color-surface) 100%
     );
-    transition: --vitra-progress-ring-value var(--vitra-duration-normal) var(--vitra-ease-out);
   }
 
   .vitra-progress-ring-inner {

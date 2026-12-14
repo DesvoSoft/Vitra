@@ -156,6 +156,15 @@
     container-type: normal;
     isolation: isolate;
     min-height: var(--vitra-scenery-min-height);
+
+    /* The overlay root is pointer-events: none so a backdrop never steals
+       clicks. A content host holds real controls/links, so it restores
+       pointer events and lets only its decorative layers pass through. */
+    pointer-events: auto;
+  }
+
+  .vitra-scenery-host > [class^="vitra-scenery-"] {
+    pointer-events: none;
   }
 
   /* Content painted above the landscape: layers keep their own stacking

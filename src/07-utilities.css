@@ -412,32 +412,34 @@
      Ensures accessibility (focus visible)
      ============================================ */
 
-  /* Hover State Utilities */
-  .vitra-hover\:bg-surface:hover { background-color: var(--vitra-color-surface); }
-  .vitra-hover\:bg-surface-hover:hover { background-color: var(--vitra-color-surface-hover); }
-  .vitra-hover\:bg-surface-active:hover { background-color: var(--vitra-color-surface-active); }
-  .vitra-hover\:bg-accent:hover { background-color: var(--vitra-color-accent); }
-  .vitra-hover\:bg-accent-hover:hover { background-color: var(--vitra-color-accent-hover); }
+  /* Hover State Utilities (pointer devices only, so taps do not stick) */
+  @media (hover: hover) {
+    .vitra-hover\:bg-surface:hover { background-color: var(--vitra-color-surface); }
+    .vitra-hover\:bg-surface-hover:hover { background-color: var(--vitra-color-surface-hover); }
+    .vitra-hover\:bg-surface-active:hover { background-color: var(--vitra-color-surface-active); }
+    .vitra-hover\:bg-accent:hover { background-color: var(--vitra-color-accent); }
+    .vitra-hover\:bg-accent-hover:hover { background-color: var(--vitra-color-accent-hover); }
 
-  .vitra-hover\:text-primary:hover { color: var(--vitra-color-text-primary); }
-  .vitra-hover\:text-accent:hover { color: var(--vitra-color-accent); }
+    .vitra-hover\:text-primary:hover { color: var(--vitra-color-text-primary); }
+    .vitra-hover\:text-accent:hover { color: var(--vitra-color-accent); }
 
-  .vitra-hover\:border-default:hover { border-color: var(--vitra-color-border); }
-  .vitra-hover\:border-hover:hover { border-color: var(--vitra-color-border-hover); }
-  .vitra-hover\:border-accent:hover { border-color: var(--vitra-color-accent); }
+    .vitra-hover\:border-default:hover { border-color: var(--vitra-color-border); }
+    .vitra-hover\:border-hover:hover { border-color: var(--vitra-color-border-hover); }
+    .vitra-hover\:border-accent:hover { border-color: var(--vitra-color-accent); }
 
-  .vitra-hover\:opacity-50:hover { opacity: 0.5; }
-  .vitra-hover\:opacity-75:hover { opacity: 0.75; }
-  .vitra-hover\:opacity-100:hover { opacity: 1; }
+    .vitra-hover\:opacity-50:hover { opacity: 0.5; }
+    .vitra-hover\:opacity-75:hover { opacity: 0.75; }
+    .vitra-hover\:opacity-100:hover { opacity: 1; }
 
-  .vitra-hover\:scale-95:hover { transform: scale(0.95); }
-  .vitra-hover\:scale-100:hover { transform: scale(1); }
-  .vitra-hover\:scale-105:hover { transform: scale(1.05); }
+    .vitra-hover\:scale-95:hover { transform: scale(0.95); }
+    .vitra-hover\:scale-100:hover { transform: scale(1); }
+    .vitra-hover\:scale-105:hover { transform: scale(1.05); }
 
-  .vitra-hover\:shadow-subtle:hover { box-shadow: var(--vitra-shadow-subtle); }
-  .vitra-hover\:shadow-medium:hover { box-shadow: var(--vitra-shadow-medium); }
-  .vitra-hover\:shadow-elevated:hover { box-shadow: var(--vitra-shadow-elevated); }
-  .vitra-hover\:shadow-glow:hover { box-shadow: var(--vitra-shadow-glow); }
+    .vitra-hover\:shadow-subtle:hover { box-shadow: var(--vitra-shadow-subtle); }
+    .vitra-hover\:shadow-medium:hover { box-shadow: var(--vitra-shadow-medium); }
+    .vitra-hover\:shadow-elevated:hover { box-shadow: var(--vitra-shadow-elevated); }
+    .vitra-hover\:shadow-glow:hover { box-shadow: var(--vitra-shadow-glow); }
+  }
 
   /* Focus State Utilities */
   .vitra-focus\:bg-surface:focus { background-color: var(--vitra-color-surface); }
@@ -800,6 +802,24 @@
       opacity: 1 !important;
       transform: none !important;
     }
+
+    /* Tabs keep their content: every panel is shown rather than only the
+       one an author script marked .vitra-active. */
+    .vitra-tab-panel,
+    .vitra-tabs-panel {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Dropdown without a script: focusing the toggle opens the menu so
+       Tab reaches its items; blurring/clicking away closes it, and keyboard
+       focus inside keeps it open. Native [popover] menus need none of this. */
+    .vitra-dropdown:focus-within .vitra-dropdown-menu {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      transition: none;
+    }
   }
 
   @media (scripting: none) and (width <= 768px) {
@@ -831,6 +851,7 @@
     .vitra-badge,
     .vitra-badge-glass,
     .vitra-toggle-label::before,
+    .vitra-toggle-label::after,
     .vitra-modal-content,
     .vitra-dropdown-menu,
     .vitra-toast,

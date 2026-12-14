@@ -39,6 +39,8 @@ test.describe('scenery content host', () => {
         layers: host.querySelectorAll(':scope > [class^="vitra-scenery-"]').length,
         hostHidden: host.getAttribute('aria-hidden'),
         layerHidden: host.querySelector('.vitra-scenery-ridge-far')?.getAttribute('aria-hidden'),
+        hostPointer: cs.pointerEvents,
+        layerPointer: getComputedStyle(host.querySelector('.vitra-scenery-ridge-far')).pointerEvents,
       };
     });
     expect(r.position).toBe('relative');
@@ -50,6 +52,8 @@ test.describe('scenery content host', () => {
     expect(r.layers).toBe(8);
     expect(r.hostHidden).toBeNull();
     expect(r.layerHidden).toBe('true');
+    expect(r.hostPointer).toBe('auto');
+    expect(r.layerPointer).toBe('none');
   });
 
   test('a host with copy and no layer markup gets its landscape mounted', async ({ page }) => {
@@ -306,12 +310,54 @@ test.describe('accessibility audit', () => {
         linksDisplay: styles(links).display,
         burgerDisplay: styles(burger).display,
         revealOpacity: styles(reveal).opacity,
+        secondPanelDisplay: styles(document.getElementById('ks-panel-2')).display,
+        secondPanelOpacity: styles(document.getElementById('ks-panel-2')).opacity,
       };
     });
     expect(r.linksDisplay).toBe('flex');
     expect(r.burgerDisplay).toBe('none');
     expect(r.revealOpacity).toBe('1');
+    expect(r.secondPanelDisplay).toBe('block');
+    expect(r.secondPanelOpacity).toBe('1');
+    await page.locator('#ks-dd [data-vitra-dropdown-toggle]').focus();
+    const menu = await page.evaluate(() => {
+      const cs = getComputedStyle(document.querySelector('#ks-dd .vitra-dropdown-menu'));
+      return { visibility: cs.visibility, opacity: cs.opacity };
+    });
+    expect(menu.visibility).toBe('visible');
+    expect(menu.opacity).toBe('1');
     await context.close();
+  });
+
+  test('toggle thumb moves with transform and the progress ring does not transition its gradient', async ({ page }) => {
+    await openSink(page, { theme: 'dark' });
+    const r = await page.evaluate(() => {
+      const label = document.querySelector('label[for="ks-toggle-on"]');
+      const before = getComputedStyle(label, '::before');
+      const after = getComputedStyle(label, '::after');
+      const ring = document.createElement('div');
+      ring.className = 'vitra-progress-ring';
+      ring.style.setProperty('--vitra-progress-ring-value', '25%');
+      document.body.appendChild(ring);
+      const ringStyle = getComputedStyle(ring);
+      const beforeBg = ringStyle.backgroundImage;
+      ring.style.setProperty('--vitra-progress-ring-value', '75%');
+      const afterBg = getComputedStyle(ring).backgroundImage;
+      return {
+        beforeTransition: before.transitionProperty,
+        afterTransition: after.transitionProperty,
+        afterTransform: after.transform,
+        afterBackground: after.backgroundColor,
+        ringTransitionDuration: ringStyle.transitionDuration,
+        changed: beforeBg !== afterBg,
+      };
+    });
+    expect(r.beforeTransition).not.toContain('background-position');
+    expect(r.beforeTransition).not.toContain('background-size');
+    expect(r.afterTransition).toContain('transform');
+    expect(r.afterTransform).not.toBe('none');
+    expect(r.ringTransitionDuration).toBe('0s');
+    expect(r.changed).toBe(true);
   });
 
   test('forced colours: a focused input keeps a visible outline', async ({ browser }) => {

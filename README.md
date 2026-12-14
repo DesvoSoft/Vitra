@@ -3,7 +3,7 @@
 [![Build](https://github.com/DesvoSoft/Vitra/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/DesvoSoft/Vitra/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/tag/DesvoSoft/Vitra?label=release&sort=semver)](https://github.com/DesvoSoft/Vitra/releases)
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
-[![CSS 18.6 kB brotli](https://img.shields.io/badge/css-18.6%20kB%20brotli-brightgreen)](#sizes)
+[![CSS 19.6 kB brotli](https://img.shields.io/badge/css-19.6%20kB%20brotli-brightgreen)](#sizes)
 [![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](#trust)
 
 A CSS framework for glass surfaces, ambient motion and a living landscape behind your content. One stylesheet, an optional 8.7 kB script, no dependencies, no build step.
@@ -67,7 +67,7 @@ Vitra is not published on the npm registry. Do not install a registry package na
 
 | Piece | Contains | Brotli |
 |-------|----------|--------|
-| `dist/vitra.core.min.css` | tokens, themes, glass, motion, layout, components, utilities | 13.9 kB |
+| `dist/vitra.core.min.css` | tokens, themes, glass, motion, layout, components, utilities | 14.0 kB |
 | `dist/vitra.scenery.min.css` | the mountain scenery (needs `core`) | 5.3 kB |
 | `dist/vitra.effects.min.css` | particles, static noise overlay, progress ring, scroll reveal (needs `core`) | 1.7 kB |
 
@@ -318,7 +318,7 @@ Vitra leverages cutting-edge CSS for progressive enhancement:
 -   **Blur budget**: persistent chrome and near-opaque overlays skip `backdrop-filter`; `.vitra-glass-solid`, `html[data-vitra-glass="off"]`, `data-config {"glass":"off"}` and `prefers-reduced-transparency` provide solid surfaces without losing theme contrast.
 -   **Offscreen & hidden-tab pause**: `Vitra.motionGuard` stops ambient loops outside the viewport and while `document.hidden`, drops `will-change` while paused, and `motionGuard.refresh()/observe()/unobserve()` manage dynamically added elements.
 -   **Print & forced colours**: `@media print` reveals content, hides scenery/decor, flattens glass and switches to a light paper palette; `forced-colors` gives inputs a visible focus outline and keeps icon controls visible; `prefers-contrast: more` strengthens text tokens, borders and focus rings.
--   **No-JS**: reveals stay visible (`@media (scripting: none)`), and the mobile navbar shows its link row instead of a dead burger.
+-   **No-JS**: `@media (scripting: none)` keeps reveals visible, shows the mobile navbar's link row instead of a dead burger, displays every tab panel, and opens classic dropdowns on `:focus-within` (native `popover`/`dialog` patterns work without script too).
 -   **Resource Safety**: Particle counts capped (15 mobile, 40 desktop).
 -   **Contrast**: checked with axe-core against WCAG 2.2 AA across all themes and with assertions (4.5:1 text, 3:1 control borders) on the kitchen-sink page in Chromium and Firefox. Safari is not tested; status badges use a fixed dark ink (`--vitra-color-on-status`) so they stay legible in light themes.
 -   **Screen Reader Support**: `aria-live` announcer on theme changes, `aria-describedby` on tooltips, `role="dialog"` + `aria-modal` on modals (focus trapped and returned; the drawer adds `inert` while closed), a live region for toasts, arrow-key navigation in dropdowns, `.vitra-sr-only` utilities. Scenery is `aria-hidden` (only its layers for `.vitra-scenery-host`, so hero copy stays in the accessibility tree).

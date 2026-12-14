@@ -747,6 +747,17 @@ Opt out of the auto-fill with `"scenery": false` in `data-config`.
 
 **Reshaping the mountains.** The ridge masks are generated, not hand-drawn: `node scripts/gen-ridges.cjs --write` rewrites them in `src/09-scenery.css`. Edit the `FAR` / `MID` control points to move summits and valleys, or set `SEED_FAR` / `SEED_MID` / `SEED_NEAR` to re-roll the crag detail and the tree stands.
 
+### Without JavaScript
+
+`@media (scripting: none)` covers the parts that would otherwise disappear or become unreachable:
+
+- `.vitra-reveal` and the directional reveal variants stay visible.
+- At ≤768 px the navbar shows its link row wrapped instead of a burger whose drawer needs JS.
+- `.vitra-tab-panel` / `.vitra-tabs-panel` all display (opacity 1) instead of only the author-marked `.vitra-active` panel, so tabbed content is readable.
+- A classic `.vitra-dropdown` opens on `:focus-within` (focus the toggle, Tab into the items, blur or click away to close) as a fallback; native `<div popover>` + `popovertarget` menus already work with no script.
+- Modals: use the CSS-only `[open]` attribute (`.vitra-modal[open]` / `.vitra-modal-overlay[open]`) or a native `<dialog>` / author script; focus trapping and scroll lock still require JS or the native dialog. `.vitra-scenery` layers can be written by hand (the docs have the eight-layer markup) and the scene works without JS.
+- `prefers-reduced-motion`, `prefers-contrast: more`, `prefers-reduced-transparency` and `@media print` are CSS only and work with no script.
+
 ### Atmosphere (static ambient backdrop)
 
 `.vitra-atmosphere` paints three soft radial washes of the accent hue as a background image: no animation, no blur filter, nothing for the compositor to redo. Put it on a section (or the body) that has no scenery behind it.
