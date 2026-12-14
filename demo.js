@@ -114,8 +114,10 @@
       return;
     }
 
+    if (t.hasAttribute('data-scenery-drift')) return setSceneryDrift(t);
     if (t.hasAttribute('data-scenery-speed')) return setScenerySpeed(t);
     if (t.hasAttribute('data-scenery-replay')) return replaySceneryEntrance(parseFloat(t.getAttribute('data-scenery-replay')));
+    if (t.hasAttribute('data-glass-mode')) return setGlassMode(t);
     if (t.hasAttribute('data-moon')) return setMoonPhase(t);
     if (t.hasAttribute('data-ring')) return animateRings(t);
     if (t.hasAttribute('data-emoji')) return spawnEmojiParticles(t.getAttribute('data-emoji'));
@@ -330,6 +332,12 @@
   }
 
   // ==================== Scenery controls ====================
+  function setSceneryDrift(btn) {
+    var mode = btn.getAttribute('data-scenery-drift');
+    if (vitra('scenery')) Vitra.scenery.init({ drift: mode });
+    pressOne(btn);
+  }
+
   function setScenerySpeed(btn) {
     var showcase = el('scenery-showcase');
     if (!showcase) return;
@@ -339,12 +347,22 @@
 
   // Replay the showcase scene's entrance fade (it lives on the scene root)
   function replaySceneryEntrance(length) {
-    var scene = document.querySelector('#scenery-showcase .vitra-scenery-inline');
+    var scene = document.getElementById('scenery-showcase');
     if (!scene) return;
     scene.style.setProperty('--vitra-scenery-intro', length);
     scene.style.animation = 'none';
     void scene.offsetWidth;
     scene.style.animation = '';
+  }
+
+  // ==================== Glass budget ====================
+  function setGlassMode(btn) {
+    if (btn.getAttribute('data-glass-mode') === 'off') {
+      document.documentElement.dataset.vitraGlass = 'off';
+    } else {
+      delete document.documentElement.dataset.vitraGlass;
+    }
+    pressOne(btn);
   }
 
   // Toggles every halo on the page (hero included) so the modifier is
@@ -401,12 +419,10 @@
   }
 
   // ==================== Progress Ring ====================
-  // The ring's value is a registered custom property: a class transitions
-  // it, and the label counts with it.
+  // The ring's value is a plain custom property: changes apply in one
+  // frame (no per-frame gradient repaint), and the label follows.
   function initProgressRings() {
-    document.querySelectorAll('#effects .vitra-progress-ring').forEach(function (ring) {
-      ring.classList.add('demo-ring-animated');
-    });
+    // kept for the init sequence; no transition class is needed
   }
 
   function setRing(n, value) {

@@ -252,21 +252,17 @@ kbd {
 }
 
 /* The subtitle crosses the ridges, which are lighter than the sky in the
-   dark themes and darker than it in the light ones: a soft glass backing
-   keeps it at 4.5:1 over both. */
+   dark themes and darker than it in the light ones: a soft backing keeps
+   it at 4.5:1 over both. No backdrop-filter here: this sits over the
+   animated scenery, and a 82% tint is readable without recompositing a
+   blur on every frame (the same budget the framework follows in 2.0). */
 .demo-hero .demo-hero-sub {
   display: inline-block;
   padding: 0.35em 0.9em;
   border-radius: var(--vitra-radius-lg);
   color: var(--vitra-color-text-primary);
-  background: light-dark(color-mix(in srgb, var(--vitra-color-bg) 80%, transparent), color-mix(in srgb, var(--vitra-color-bg) 65%, transparent));
+  background: light-dark(color-mix(in srgb, var(--vitra-color-bg) 84%, transparent), color-mix(in srgb, var(--vitra-color-bg) 72%, transparent));
   opacity: 1;
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .demo-hero .demo-hero-sub {
-    backdrop-filter: blur(6px);
-  }
 }
 
 /* Primary CTA - the single strong accent UI element on the page,
@@ -769,14 +765,11 @@ kbd {
    Shaders
    ============================================ */
 
-/* The ring's value is a registered property: transitioning it animates
-   the conic fill. */
+/* Ring values apply in one frame: transitioning the conic fill would
+   repaint the gradient on every frame (same reason the indeterminate
+   ring turns a pseudo-element with transform). */
 .demo-ring-0 { --vitra-progress-ring-value: 0%; }
 .demo-ring-75 { --vitra-progress-ring-value: 75%; }
-
-.demo-ring-animated {
-  transition: --vitra-progress-ring-value 1.2s var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
-}
 
 .demo-reveal-grid {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1721,8 +1714,7 @@ p.demo-field-label {
   }
 
   .demo-popover,
-  .starting-panel,
-  .demo-ring-animated {
+  .starting-panel {
     transition: none;
   }
 }
@@ -1742,7 +1734,7 @@ p.demo-field-label {
 
 .demo-scenery-showcase {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   min-height: clamp(340px, 55vh, 520px);
   border-radius: var(--vitra-radius-lg);
   border: 1px solid var(--vitra-color-border);
@@ -1754,7 +1746,7 @@ p.demo-field-label {
 
 .demo-scenery-panel {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 340px;
   padding: var(--vitra-space-4) var(--vitra-space-5);
   border-radius: var(--vitra-radius-md);

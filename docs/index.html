@@ -26,7 +26,7 @@
   <meta name="twitter:image" content="https://desvosoft.github.io/Vitra/social-card.jpg">
   <meta name="twitter:image:alt" content="Vitra CSS: the headline over a night mountain landscape with a full moon">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-9T/o5upKsN5mVWsrAmGdx4rhf/UUrzahspoAqf5oSmE=" crossorigin="anonymous">
   <link rel="stylesheet" href="docs.css">
 </head>
 <body class="docs-body">
@@ -109,7 +109,7 @@
       <section id="introduction" class="docs-section">
         <h2>Introduction</h2>
         <p>Vitra is a lightweight, zero-dependency CSS framework built around glassmorphism, directional particles, ambient scenery, and smooth motion. The core is pure CSS: themes, glass surfaces, layout, components, and utilities all work from a single stylesheet.</p>
-        <p>The stylesheet is 18.6&nbsp;kB brotli. JavaScript is optional and progressive: a 7.3&nbsp;kB (brotli) script adds interactive behavior — theme persistence, modals, drawers, tooltips, toasts, dropdowns, particles — but nothing in the CSS depends on it. If the script never loads, every component still renders and the page stays usable.</p>
+        <p>The stylesheet is 19.6&nbsp;kB brotli. JavaScript is optional and progressive: an 8.7&nbsp;kB (brotli) script adds interactive behavior — theme persistence, modals, drawers, tooltips, toasts, dropdowns, particles, and the 20 Hz scenery drift — but nothing in the CSS depends on it. If the script never loads, every component still renders and the page stays usable; without JS the mobile navbar shows its links directly.</p>
         <p>This page is built with Vitra itself: the glass header and sidebar, the badges, the tabs below, the drawer behind the menu button on a phone, the toast you'll see when you copy a snippet. Switch the theme from the header dropdown and the whole page re-colors. For a full visual tour, see the <a href="../">interactive demo</a>.</p>
       </section>
 
@@ -124,11 +124,11 @@
             <div class="vitra-tabs-panel vitra-active" role="tabpanel" id="install-cdn" aria-labelledby="install-cdn-tab">
               <p>Add the stylesheet to <code>&lt;head&gt;</code>:</p>
               <div class="docs-code">
-                <pre data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous"&gt;</code></pre>
+                <pre data-copy='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-9T/o5upKsN5mVWsrAmGdx4rhf/UUrzahspoAqf5oSmE=" crossorigin="anonymous">'><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-9T/o5upKsN5mVWsrAmGdx4rhf/UUrzahspoAqf5oSmE=" crossorigin="anonymous"&gt;</code></pre>
               </div>
               <p>Optionally add the script before <code>&lt;/body&gt;</code> — it enables modals, tooltips, toasts, dropdowns, particles, and theme persistence:</p>
               <div class="docs-code">
-                <pre data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
+                <pre data-copy='<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-vRIcgsjc9IxqReS7/esPRg3q77mlYilhmJjFWu1VbuA=" crossorigin="anonymous" defer></script>'><code>&lt;script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-vRIcgsjc9IxqReS7/esPRg3q77mlYilhmJjFWu1VbuA=" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code></pre>
               </div>
               <p>Always pin a version tag (<code>@v2.0.0</code>). The <code>integrity</code> hash makes the browser refuse the file if it ever differs from the release; the hashes of every distributed file are in <code>dist/SRI.txt</code> on the tag.</p>
             </div>
@@ -151,9 +151,9 @@ import { theme, drawer } from 'vitra-css';</code></pre>
         <div class="docs-table-wrap">
         <table>
             <tr><th>File</th><th>Use</th></tr>
-            <tr><td><code>vitra.min.css</code></td><td>Everything visual (18.6&nbsp;kB brotli). Required.</td></tr>
+            <tr><td><code>vitra.min.css</code></td><td>Everything visual (19.6&nbsp;kB brotli). Required.</td></tr>
             <tr><td><code>vitra.core.min.css</code>, <code>vitra.scenery.min.css</code>, <code>vitra.effects.min.css</code></td><td>The same rules in three pieces, to leave out the scenery or the effects. <code>scenery</code> and <code>effects</code> need <code>core</code>; loading all three costs more than the bundle.</td></tr>
-            <tr><td><code>vitra.min.js</code></td><td>Interactive components and theme persistence (7.3&nbsp;kB brotli). Optional.</td></tr>
+            <tr><td><code>vitra.min.js</code></td><td>Interactive components and theme persistence (8.7&nbsp;kB brotli). Optional.</td></tr>
             <tr><td><code>vitra.esm.js</code> / <code>vitra.cjs</code></td><td>The same modules for bundlers, as named exports. Importing runs the auto-init, so the package is not side-effect free and is not tree-shaken.</td></tr>
         </table>
         </div>
@@ -404,28 +404,38 @@ import { theme, drawer } from 'vitra-css';</code></pre>
 
       <section id="scenery" class="docs-section">
         <h2>Scenery &amp; Motion</h2>
-        <p>An ambient mountain landscape for heroes and full-page backdrops, plus the motion tokens the components use. Everything here animates <code>transform</code> and <code>opacity</code> only, so it runs on the compositor: an idle page with the scene running does no repaints, and it pauses while offscreen.</p>
+        <p>An ambient mountain landscape for heroes and full-page backdrops, plus the motion tokens the components use. Moving layers change <code>transform</code> and <code>opacity</code> only (no repaints). With <code>vitra.js</code>, the slow drift is stepped at 20 Hz from JS (or static / CSS keyframes via the drift option) instead of re-compositing huge masked layers at every display refresh; it pauses offscreen, in a hidden tab and under <code>prefers-reduced-motion</code>.</p>
 
         <h3>Scenery <span class="vitra-badge vitra-badge-sm">CSS-only</span></h3>
-        <p>With <code>vitra.js</code> on the page, one empty element is enough — the eight layers are written for you:</p>
+        <p>With <code>vitra.js</code> on the page, one element is enough — the eight layers are written for you. When the copy lives inside the scene, add <code>.vitra-scenery-host</code>: it stays in normal flow, grows with its content and keeps its copy clickable and accessible.</p>
         <div class="docs-code">
           <pre data-copy='<!-- Full-page backdrop -->
 <div class="vitra-scenery"></div>
 
-<!-- Or inside a hero -->
+<!-- Overlay inside a positioned hero -->
 <section style="position: relative;">
   <div class="vitra-scenery-inline" data-vitra-moon="crescent"></div>
   <div class="vitra-glass" style="position: relative;">Content</div>
+</section>
+
+<!-- Hero whose copy lives inside the scene -->
+<section class="vitra-scenery-inline vitra-scenery-host">
+  <div class="vitra-scenery-content">Content</div>
 </section>'><code>&lt;!-- Full-page backdrop --&gt;
 &lt;div class="vitra-scenery"&gt;&lt;/div&gt;
 
-&lt;!-- Or inside a hero --&gt;
+&lt;!-- Overlay inside a positioned hero --&gt;
 &lt;section style="position: relative;"&gt;
   &lt;div class="vitra-scenery-inline" data-vitra-moon="crescent"&gt;&lt;/div&gt;
   &lt;div class="vitra-glass" style="position: relative;"&gt;Content&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- Hero whose copy lives inside the scene --&gt;
+&lt;section class="vitra-scenery-inline vitra-scenery-host"&gt;
+  &lt;div class="vitra-scenery-content"&gt;Content&lt;/div&gt;
 &lt;/section&gt;</code></pre>
         </div>
-        <p>Without JavaScript, write the layers yourself. The scene is pure CSS either way:</p>
+        <p>Drift modes: <code>data-vitra-scenery-drift="auto|js|css|off"</code> (default <code>auto</code>), or <code>Vitra.scenery.init({ drift: 'css', interval: 50 })</code>. Without JavaScript, write the layers yourself. The scene is pure CSS either way:</p>
         <div class="docs-code">
           <pre data-copy='<div class="vitra-scenery" aria-hidden="true">
   <div class="vitra-scenery-sky"></div>
@@ -455,6 +465,7 @@ import { theme, drawer } from 'vitra-css';</code></pre>
           <tr><td><code>--vitra-scenery-speed</code></td><td><code>1</code></td><td>Drift speed multiplier.</td></tr>
           <tr><td><code>--vitra-scenery-halo-x</code> / <code>-y</code> / <code>-size</code></td><td><code>76%</code> / <code>13%</code> / <code>clamp(56px, 9vmin, 110px)</code></td><td>Moon (or sun, on light themes) position and size.</td></tr>
           <tr><td><code>--vitra-scenery-hue</code> / <code>-sat</code></td><td>theme accent</td><td>Base colour of the whole scene.</td></tr>
+          <tr><td><code>--vitra-scenery-min-height</code></td><td><code>min(70svh, 36rem)</code></td><td>Floor for <code>.vitra-scenery-host</code>; copy always grows past it.</td></tr>
         </table>
         </div>
         <p><strong>Scroll depth needs a host that is not <code>overflow: hidden</code>.</strong> That makes the host the scroll container the effect listens to, and it silently stays off. Use <code>overflow: clip</code>, or nothing — the scenery root clips itself. The same goes for <code>overflow-x: hidden</code> on both <code>html</code> and <code>body</code>.</p>
@@ -590,14 +601,14 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
         <div class="docs-table-wrap">
         <table>
           <tr><th>Method</th><th>Does</th></tr>
-          <tr><td><code>init()</code></td><td>Fills every empty <code>.vitra-scenery</code> / <code>.vitra-scenery-inline</code> root with its eight layers; returns how many. Runs automatically.</td></tr>
-          <tr><td><code>mount(target, options?)</code></td><td>Turns any element into a scene. <code>{ inline: true, moon: 'crescent' }</code>. Roots that already have layers are left alone.</td></tr>
-          <tr><td><code>destroy()</code></td><td>Removes only the layers it injected.</td></tr>
+          <tr><td><code>init(options?)</code></td><td>Fills every empty <code>.vitra-scenery</code> / <code>.vitra-scenery-inline</code> root with its eight layers (and mounts layers into a content host); returns how many. Accepts <code>{ drift: 'auto'|'js'|'css'|'off', interval: 50 }</code> and re-registers existing scenes when called again. Runs automatically.</td></tr>
+          <tr><td><code>mount(target, options?)</code></td><td>Turns any element into a scene. <code>{ inline: true, moon: 'crescent', drift }</code>. Roots that already have layers are left alone; a host with copy gets layers mounted beside it.</td></tr>
+          <tr><td><code>destroy()</code></td><td>Stops the drift timer and listeners, removes its injected layers and cleans inline transforms/classes.</td></tr>
         </table>
         </div>
 
         <h3>Vitra.motionGuard</h3>
-        <p><code>init()</code> / <code>observe(el)</code> / <code>destroy()</code>. Pauses ambient loops — scenery, aurora, border glow, particles, spinners, skeletons, animated progress bars, indeterminate rings — while they are outside the viewport. Initializes automatically; skipped under reduced motion, where those animations are already off. It does not watch the DOM: call <code>observe(el)</code> for an element you add later.</p>
+        <p><code>init()</code> / <code>observe(el)</code> / <code>unobserve(el)</code> / <code>refresh()</code> / <code>destroy()</code>. Pauses ambient loops — scenery, aurora, border glow, particles, spinners, skeletons, animated progress bars, indeterminate rings — while they are outside the viewport or the tab is hidden (<code>document.hidden</code>), and drops <code>will-change</code> while paused. <code>observe()</code> before <code>init()</code> is queued; it keeps watching under reduced motion so toggling the OS setting needs no reload. There is no MutationObserver: call <code>observe(el)</code> or <code>refresh()</code> for elements added later. Sites with their own JS motion can pause through <code>html[data-vitra-motion="off"]</code> or <code>.vitra-motion-paused</code>.</p>
 
         <h3>Vitra.destroyAll()</h3>
         <p>Tears down every module — removes all listeners and injected nodes. Useful in SPAs on route teardown.</p>
@@ -632,8 +643,9 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
           <tr><td><code>drawer</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
           <tr><td><code>dropdown</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
           <tr><td><code>spotlight</code></td><td>on</td><td><code>false</code> to disable.</td></tr>
-          <tr><td><code>scenery</code></td><td>on</td><td><code>false</code> to stop empty scenery roots being filled.</td></tr>
+          <tr><td><code>scenery</code></td><td>on</td><td><code>false</code> to skip scenery init, or <code>{ "drift": "auto|js|css|off", "interval": 50 }</code>.</td></tr>
           <tr><td><code>motionGuard</code></td><td>on</td><td><code>false</code> to keep ambient animations running offscreen.</td></tr>
+          <tr><td><code>glass</code></td><td>off</td><td><code>"off"</code> / <code>"solid"</code> / <code>false</code> sets <code>data-vitra-glass="off"</code> globally (solid glass, no backdrop-filter).</td></tr>
         </table>
         </div>
         <p>Malformed JSON logs a <code>[Vitra]</code> console warning and falls back to the defaults above — it never throws. Each module starts on its own, so one that fails is reported and the next ones still run.</p>
@@ -641,13 +653,13 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
 
       <section id="compat" class="docs-section">
         <h2>Accessibility &amp; Browser Support</h2>
-        <h3>Reduced motion</h3>
-        <p>Every animation layer — particles, scenery, reveals, cinematic effects — ships inside <code>@media (prefers-reduced-motion: reduce)</code> guards. When the OS setting is on, ambient motion stops and reveal elements appear immediately. No configuration needed.</p>
+        <h3>Reduced motion, contrast, transparency and print</h3>
+        <p>Every animation layer — particles, scenery, reveals, cinematic effects, scroll-driven timelines and view transitions — stops under <code>@media (prefers-reduced-motion: reduce)</code> (delays zeroed, pseudo-elements included, <code>will-change</code> released) and the JS scenery drift freezes. <code>prefers-contrast: more</code> paints opaque glass with primary text tokens, 2px control borders and 3px focus rings; <code>prefers-reduced-transparency: reduce</code> switches glass to solid surfaces; <code>forced-colors</code> gives focused inputs a visible outline; <code>@media print</code> shows every reveal, hides scenery/decor, flattens glass and uses a light paper palette even from a dark theme.</p>
         <h3>Graceful degradation</h3>
         <ul>
-          <li><code>backdrop-filter</code> (glass) is wrapped in <code>@supports</code> — unsupported browsers get a solid translucent surface instead.</li>
+          <li><code>backdrop-filter</code> (glass) is wrapped in <code>@supports</code> with a genuinely opaque fallback (<code>--vitra-glass-bg-solid</code>). Persistent chrome (navbar, drawer, buttons, modal, toast, menus, tooltip) skips the blur by default; solid mode per surface is <code>.vitra-glass-solid</code>, globally <code>html[data-vitra-glass="off"]</code>, and <code>.vitra-glass-blur</code> opts back in.</li>
           <li>Modern features (<code>oklch()</code>, Popover API, <code>@starting-style</code>, container queries) all carry fallbacks; nothing breaks below Tier&nbsp;1.</li>
-          <li>Without JavaScript, all styling works; modals, toasts, dropdowns, and theme persistence simply don't activate.</li>
+          <li>Without JavaScript, all styling works; reveals stay visible, the mobile navbar shows its links, every tab panel is shown, and classic dropdowns open on <code>:focus-within</code> (native <code>[popover]</code>/<code>[dialog]</code> need no script). Focus traps, scroll lock, toasts and theme persistence still need the optional script.</li>
         </ul>
         <h3>Keyboard &amp; screen readers</h3>
         <p>Modals and drawers trap focus and restore it on close; a closed drawer is <code>inert</code>. Dropdowns work with the arrow keys and close on Escape, back to their toggle. One Esc closes one layer: a tooltip, then a menu, then the modal or drawer around it. Theme changes are announced via an <code>aria-live</code> region; tooltips add to <code>aria-describedby</code>. Every component reaches 4.5:1 text contrast and 3:1 control borders in all seven themes, and controls are 44&nbsp;px tall on touch screens.</p>
@@ -668,7 +680,7 @@ Vitra.drawer.toggle('#menu');   // true when it ends up open</code></pre>
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-vRIcgsjc9IxqReS7/esPRg3q77mlYilhmJjFWu1VbuA=" crossorigin="anonymous"></script>
   <script src="docs.js"></script>
 </body>
 </html>
