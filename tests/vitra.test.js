@@ -1494,37 +1494,15 @@ describe('CSS Component Classes (new components)', () => {
 });
 
 describe('CSS Cinematic Effects', () => {
-  it('should have .vitra-gradient-bg class defined in motion module', () => {
-    const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/04-motion.css'), 'utf8');
-    expect(src).toContain('.vitra-gradient-bg');
-    expect(src).toContain('vitra-mesh-shift');
-  });
-
-  it('should have .vitra-glow-orb classes defined', () => {
-    const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/04-motion.css'), 'utf8');
-    expect(src).toContain('.vitra-glow-orb');
-    expect(src).toContain('.vitra-glow-orb-1');
-    expect(src).toContain('.vitra-glow-orb-2');
-    expect(src).toContain('.vitra-glow-orb-3');
-    expect(src).toContain('vitra-float');
-    expect(src).toContain('vitra-float-reverse');
-  });
-
   it('should have .vitra-gradient-text class defined', () => {
     const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/04-motion.css'), 'utf8');
     expect(src).toContain('.vitra-gradient-text');
-    expect(src).toContain('vitra-text-shift');
   });
 
   it('should have .vitra-border-glow class defined', () => {
     const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/04-motion.css'), 'utf8');
     expect(src).toContain('.vitra-border-glow');
     expect(src).toContain('vitra-border-rotate');
-  });
-
-  it('should have .vitra-hero-spotlight class defined', () => {
-    const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/04-motion.css'), 'utf8');
-    expect(src).toContain('.vitra-hero-spotlight');
   });
 
   it('should include reduced-motion override for cinematic effects', () => {
@@ -1534,9 +1512,16 @@ describe('CSS Cinematic Effects', () => {
     expect(reducedMotionBlock).toContain('animation-duration: 0.01ms');
   });
 
-  it('should have --vitra-border-glow-angle token defined', () => {
-    const src = require('fs').readFileSync(require('path').resolve(__dirname, '../src/01-tokens.css'), 'utf8');
-    expect(src).toContain('--vitra-border-glow-angle');
+  // Removed in 2.0: these must not come back by accident (a merge, a revert).
+  it('does not ship the effects removed in 2.0', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.resolve(__dirname, '../src');
+    const all = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+    for (const gone of ['vitra-gradient-bg', 'vitra-glow-orb', 'vitra-shape-morph', 'vitra-gradient-rotate',
+      'vitra-noise-overlay-animated', 'vitra-tilt-card', 'vitra-page-enter', 'vitra-hero-spotlight', 'vitra-ripple']) {
+      expect(all, gone).not.toContain(gone);
+    }
   });
 });
 
@@ -1592,7 +1577,6 @@ describe('vitra.d.ts drift guard', () => {
   // real own-properties (object-literal pattern, unlike every other module's
   // closure-scoped privates) - tracked as a v1.9 audit finding, not .d.ts drift.
   it.each([
-    ['ripple', 'RippleModule'],
     ['dropdown', 'DropdownModule'],
     ['spotlight', 'SpotlightModule'],
     ['scenery', 'SceneryModule'],
@@ -1744,7 +1728,7 @@ describe('Audit 2026-11 regressions', () => {
   });
 });
 
-// Edge cases: theme, particles, motionGuard, spotlight, ripple, toast
+// Edge cases: theme, particles, motionGuard, spotlight, toast
 describe('Edge cases (task 12)', () => {
   afterEach(() => {
     Vitra.destroyAll();
@@ -1862,18 +1846,6 @@ describe('Edge cases (task 12)', () => {
     expect(el.style.getPropertyValue('--mouse-x')).toBe('50px');
     expect(el.style.getPropertyValue('--vitra-mouse-y')).toBe('50px');
     expect(el.style.getPropertyValue('--mouse-y')).toBe('50px');
-  });
-
-  it('ripple: a keyboard click (detail 0) starts from the centre', () => {
-    document.body.innerHTML = '<button class="vitra-ripple">Go</button>';
-    const btn = document.querySelector('button');
-    btn.getBoundingClientRect = () => ({ left: 100, top: 50, width: 80, height: 40 });
-    Vitra.ripple.init();
-    btn.click();
-    const fx = btn.querySelector('.vitra-ripple-effect');
-    // size 80: centre (40, 20) minus half the size
-    expect(fx.style.left).toBe('0px');
-    expect(fx.style.top).toBe('-20px');
   });
 
   describe('toast live region', () => {

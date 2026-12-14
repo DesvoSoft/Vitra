@@ -105,11 +105,6 @@ export interface ToastModule {
   destroy(): void;
 }
 
-export interface RippleModule {
-  init(): void;
-  destroy(): void;
-}
-
 export interface DropdownModule {
   init(): void;
   destroy(): void;
@@ -141,7 +136,6 @@ export interface VitraInstance {
   theme: ThemeModule;
   particles: ParticlesModule;
   reveal: RevealModule;
-  ripple: RippleModule;
   modal: ModalModule;
   drawer: DrawerModule;
   tooltip: TooltipModule;
@@ -156,7 +150,6 @@ export interface VitraInstance {
 export const theme: ThemeModule;
 export const particles: ParticlesModule;
 export const reveal: RevealModule;
-export const ripple: RippleModule;
 export const modal: ModalModule;
 export const drawer: DrawerModule;
 export const tooltip: TooltipModule;

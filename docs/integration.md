@@ -77,9 +77,9 @@ Load the JS and the CSS from the same release: the tooltip's styles live in the 
 
 | Piece | File | Contains | Brotli |
 |-------|------|----------|--------|
-| `core` | `dist/vitra.core.min.css` | tokens, themes, glass, motion (keyframes, reveal classes, cinematic effects such as glow orbs, aurora, mesh gradient, gradient text, border glow), layout, components, utilities | 13.0 kB |
+| `core` | `dist/vitra.core.min.css` | tokens, themes, glass, motion (keyframes, reveal classes, cinematic effects such as aurora, gradient text, border glow, the static `.vitra-atmosphere` backdrop), layout, components, utilities | 13.3 kB |
 | `scenery` | `dist/vitra.scenery.min.css` | the `.vitra-scenery` / `.vitra-scenery-inline` mountain landscape and its layers | 5.0 kB |
-| `effects` | `dist/vitra.effects.min.css` | particles (`.vitra-particle*`), noise overlays, shape morph, progress rings, gradient-rotate borders, click ripple (`.vitra-ripple`), CSS scroll reveal (`.vitra-scroll-reveal*`) | 2.3 kB |
+| `effects` | `dist/vitra.effects.min.css` | particles (`.vitra-particle*`), the static noise overlay, progress rings, CSS scroll reveal (`.vitra-scroll-reveal*`) | 1.7 kB |
 
 ```html
 <link rel="stylesheet" href="dist/vitra.core.min.css">
@@ -90,9 +90,9 @@ Load the JS and the CSS from the same release: the tooltip's styles live in the 
 - `scenery` and `effects` need `core`: the tokens and themes they read are defined there.
 - Load order between the pieces does not matter. Each file starts with the same `@layer` statement, which fixes the layer order whichever file the browser sees first. Do not strip that line.
 - `core + scenery + effects` gives the same computed styles as `vitra.min.css` (a browser test compares a sample of elements in dark and light, in three load orders).
-- Without `effects`, particles that `Vitra.particles.spawn()` creates appear as small static dots (the JS sets their size and colour inline, the animation lives in the CSS), emoji particles show nothing (the glyph is drawn by a rule in `effects`), and `.vitra-ripple` has no ripple styling. Without `scenery`, `.vitra-scenery` roots take no space and draw nothing.
-- Each piece is compressed on its own, so the three together weigh more than the bundle (20.3 kB against 18.9 kB brotli). Use the pieces to leave one out, not to load all three.
-- Installed from git (`npm install github:DesvoSoft/Vitra#v1.14.2`; the package is not published on the npm registry, so do not install a registry package named `vitra-css`): `vitra-css/core.css`, `vitra-css/scenery.css`, `vitra-css/effects.css` (see `exports` in `package.json`).
+- Without `effects`, particles that `Vitra.particles.spawn()` creates appear as small static dots (the JS sets their size and colour inline, the animation lives in the CSS), emoji particles show nothing (the glyph is drawn by a rule in `effects`). Without `scenery`, `.vitra-scenery` roots take no space and draw nothing.
+- Each piece is compressed on its own, so the three together weigh more than the bundle (20.0 kB against 18.6 kB brotli). Use the pieces to leave one out, not to load all three.
+- Installed from git (`npm install github:DesvoSoft/Vitra#v2.0.0`; the package is not published on the npm registry, so do not install a registry package named `vitra-css`): `vitra-css/core.css`, `vitra-css/scenery.css`, `vitra-css/effects.css` (see `exports` in `package.json`).
 
 ---
 
@@ -190,7 +190,6 @@ Only the first element in the document that carries `data-config` is read. The d
     "stagger": 100,              // Stagger delay (ms)
     "scrollReveal": false        // Also watch .vitra-scroll-reveal* elements
   },
-  "ripple": true,              // Click ripple (true by default)
   "toast": true,               // Create the toast live region on load (true by default)
   "tooltip": true,             // Initialize tooltips (true by default)
   "drawer": true,              // Drawer toggles, Esc, focus trap (true by default)
@@ -267,7 +266,7 @@ import { theme, particles, drawer } from './path/to/vitra.esm.js';
 
 ## Module Reference
 
-The modules are `theme`, `particles`, `reveal`, `ripple`, `modal`, `drawer`, `tooltip`, `toast`, `dropdown`, `spotlight`, `scenery` and `motionGuard`, plus `destroyAll()`.
+The modules are `theme`, `particles`, `reveal`, `modal`, `drawer`, `tooltip`, `toast`, `dropdown`, `spotlight`, `scenery` and `motionGuard`, plus `destroyAll()`.
 
 ### Theme Module
 
@@ -455,20 +454,6 @@ drawer.destroy();          // close, remove inert, unbind
 - **Toggles call `preventDefault()`** on every click, so a link or a submit button with `data-vitra-drawer-toggle` will not navigate or submit.
 - Only one drawer is open at a time.
 
-### Ripple Module
-
-```javascript
-import { ripple } from './vitra.esm.js';
-
-// Initialize click ripple (auto-enabled by default)
-ripple.init();
-
-// Add .vitra-ripple to any element to enable
-// Click ripple is handled automatically via event delegation
-```
-
-A ripple started from the keyboard (or `element.click()`) grows from the centre of the element. Its styling lives in the `effects` piece.
-
 ### Toast Module
 
 ```javascript
@@ -555,7 +540,7 @@ motionGuard.observe(el);      // put one more element under the offscreen pause
 motionGuard.destroy();
 ```
 
-The guard adds `.vitra-motion-paused` to ambient loops while they are outside the viewport (plus 50 px): glow orbs, aurora, mesh gradient, gradient text, border glow, shape morph, gradient rotate, scenery, particles (through their container), spinners, skeletons, animated progress bars, indeterminate rings and the noise overlay.
+The guard adds `.vitra-motion-paused` to ambient loops while they are outside the viewport (plus 50 px): aurora, border glow, scenery, particles (through their container), spinners, skeletons, animated progress bars and indeterminate rings.
 
 It collects the matching elements once, at `init()`. **Elements you add to the page later are not observed automatically** (there is no `MutationObserver`): call `Vitra.motionGuard.observe(el)` for them. `scenery.mount()` and `particles.spawn()` do that for the elements they create. `observe()` does nothing before `init()`, and `init()` does nothing under `prefers-reduced-motion` (the CSS already stops those animations).
 
@@ -735,6 +720,35 @@ Opt out of the auto-fill with `"scenery": false` in `data-config`.
 
 **Reshaping the mountains.** The ridge masks are generated, not hand-drawn: `node scripts/gen-ridges.cjs --write` rewrites them in `src/09-scenery.css`. Edit the `FAR` / `MID` control points to move summits and valleys, or set `SEED_FAR` / `SEED_MID` / `SEED_NEAR` to re-roll the crag detail and the tree stands.
 
+### Atmosphere (static ambient backdrop)
+
+`.vitra-atmosphere` paints three soft radial washes of the accent hue as a background image: no animation, no blur filter, nothing for the compositor to redo. Put it on a section (or the body) that has no scenery behind it.
+
+```html
+<section class="vitra-atmosphere">
+  <div class="vitra-container">...</div>
+</section>
+```
+
+It replaces the animated mesh gradient and glow orbs of 1.x. If the backdrop has to move, use `.vitra-aurora-bg`, or the scenery.
+
+### Light model tokens
+
+Surfaces share one light model: light falls from above, so a raised surface catches it on its top edge and a recessed one (input, toggle track, progress track) is shaded. A theme tunes three inputs and the components read three results:
+
+| Token | Role |
+|-------|------|
+| `--vitra-light` | Colour of the light (input) |
+| `--vitra-light-edge-a` | Opacity of the lit top edge (input) |
+| `--vitra-light-face-a` | Opacity of the lit face gradient (input) |
+| `--vitra-light-edge` | The top-edge colour that cards, modal, drawer, toast, dropdown and glass read (result) |
+| `--vitra-light-face` | The face gradient that buttons read (result) |
+| `--vitra-shade` | Colour of the shade in recessed wells and cast shadows (input) |
+| `--vitra-key-face` | Gradient on the face of an accent-filled button; always moves the fill away from the label colour (input) |
+| `--vitra-key-shift` | Lightness step of the far stop of `.vitra-btn-gradient`: positive under dark ink, negative under white (input) |
+
+A custom theme sets the inputs and `--vitra-shade` (see [themes.md](themes.md)); the results are derived from them.
+
 ### Motion tokens and animated theme changes
 
 ```css
@@ -760,7 +774,7 @@ The swap runs inside a View Transition, so `document.documentElement.dataset.the
 
 ## Imports by Name
 
-`dist/vitra.esm.js` is an ES module with one named export per module (`theme`, `particles`, `reveal`, `ripple`, `modal`, `drawer`, `tooltip`, `toast`, `dropdown`, `spotlight`, `scenery`, `motionGuard`, `destroyAll`) and a default export holding all of them. `dist/vitra.cjs` has the same names for `require()`, and `dist/vitra.d.ts` types both.
+`dist/vitra.esm.js` is an ES module with one named export per module (`theme`, `particles`, `reveal`, `modal`, `drawer`, `tooltip`, `toast`, `dropdown`, `spotlight`, `scenery`, `motionGuard`, `destroyAll`) and a default export holding all of them. `dist/vitra.cjs` has the same names for `require()`, and `dist/vitra.d.ts` types both.
 
 ```javascript
 // Only the theme API in this file
@@ -778,7 +792,7 @@ Vitra.drawer.open('#menu');
 
 Importing by name selects the API you call; it does not promise a smaller bundle. Loading the module runs its auto-initialisation (the saved theme is restored at once, and on `DOMContentLoaded` every default-on module starts unless `data-config` turns it off), so the package is not declared free of side effects and a bundler keeps that code. To leave modules out at run time, set their key to `false` in `data-config`. To leave CSS out, use the CSS pieces.
 
-Measured sizes of the built files (brotli): `vitra.min.js` 7.49 kB, `vitra.esm.js` 10.03 kB, `vitra.cjs` 10.39 kB.
+Measured sizes of the built files (brotli): `vitra.min.js` 7.30 kB, `vitra.esm.js` 9.79 kB, `vitra.cjs` 10.14 kB.
 
 ---
 
@@ -960,8 +974,8 @@ npx esbuild src/vitra.iife.js --bundle --minify --outfile=dist/vitra.min.js --fo
 
 ```html
 <!-- jsDelivr serves the repository tag; add the hash from dist/SRI.txt -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.css" integrity="sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.14.2/dist/vitra.min.js" integrity="sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=" crossorigin="anonymous" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.css" integrity="sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v2.0.0/dist/vitra.min.js" integrity="sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=" crossorigin="anonymous" defer></script>
 ```
 
 ### 4. Runtime Rendering Performance
@@ -1025,7 +1039,7 @@ but a few patterns can still add up if you stack many instances on one page:
 - Check browser console for errors
 - Verify `prefers-reduced-motion` is not enabled (particles skip if enabled)
 - Check particle limits: `Vitra.particles.limits()`
-- Particles that appear as small static dots (emoji particles: nothing at all), or a click ripple without styling: the `effects` piece is not loaded (see *CSS Pieces*)
+- Particles that appear as small static dots (emoji particles: nothing at all): the `effects` piece is not loaded (see *CSS Pieces*)
 
 ### Tooltip unstyled or misplaced
 
@@ -1043,15 +1057,23 @@ but a few patterns can still add up if you stack many instances on one page:
 
 ## Migration Guide
 
-### From v1.x to v2.x (Example)
+### From v1.x to v2.0
 
-```javascript
-// Old API (v1.x)
-Vitra.setTheme('dark');
+2.0 removes effects that repainted every frame or only decorated the page. The rest of the public API is unchanged.
 
-// New API (v2.x)
-Vitra.theme.set('dark');
-```
+| Removed in 2.0 | Use instead |
+|----------------|-------------|
+| `.vitra-gradient-bg` (mesh gradient) | `.vitra-atmosphere` (static), `.vitra-aurora-bg` (moving) or the scenery |
+| `.vitra-glow-orb`, `-1`/`-2`/`-3` | `.vitra-atmosphere` |
+| `.vitra-hero-spotlight` | `.vitra-atmosphere` on the hero itself |
+| `.vitra-shape-morph` (`-sm`/`-lg`) | nothing |
+| `.vitra-gradient-rotate` (`-fast`/`-slow`/`-double`, `-layer`) | `.vitra-border-glow` |
+| `.vitra-noise-overlay-animated` | `.vitra-noise-overlay` (static) |
+| `.vitra-tilt-card`, `.vitra-page-enter` | nothing; `.vitra-reveal` for entrances |
+| `.vitra-ripple`, `.vitra-ripple-effect`, `Vitra.ripple`, `"ripple"` in `data-config` | nothing: buttons have their own press feedback in CSS |
+| `--vitra-border-glow-angle`, `--vitra-shape-morph-duration` | nothing |
+
+`.vitra-gradient-text` is now a static two-stop gradient. `import { ripple }` no longer works.
 
 ---
 

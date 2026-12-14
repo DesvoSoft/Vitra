@@ -62,7 +62,6 @@
     --vitra-color-info-surface:    hsl(217deg 91% 60% / 10%);
     --vitra-color-info-border:     hsl(217deg 91% 60% / 30%);
     --vitra-color-info-text:       hsl(217deg 91% 70%);
-    --vitra-border-glow-angle: 0deg;
 
     /* Background & Surface (Default Dark) */
     --vitra-color-bg: hsl(var(--vitra-color-accent-h) 15% 4%);
@@ -118,10 +117,38 @@
     --vitra-shadow-glow: 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%);
     --vitra-shadow-glow-strong: 0 0 40px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 50%);
 
+    /* --- Light ---
+       One light falls on every component, from above: the scene's own
+       (moonlight tinted by the theme hue in the dark themes, plain
+       daylight in the light ones). Raised things - buttons, cards,
+       menus, the thumb of a switch - catch it on their top edge and
+       fade down their face; recessed things - inputs, tracks - are
+       shaded under their top lip instead. A theme tunes the three
+       inputs; components only read the three results. */
+    --vitra-light: hsl(var(--vitra-color-accent-h) 60% 92%);
+    --vitra-light-edge-a: 16%;
+    --vitra-light-face-a: 6%;
+    --vitra-light-edge: color-mix(in srgb, var(--vitra-light) var(--vitra-light-edge-a), transparent);
+    --vitra-light-face: linear-gradient(to bottom, color-mix(in srgb, var(--vitra-light) var(--vitra-light-face-a), transparent), transparent 70%);
+    --vitra-shade: hsl(var(--vitra-color-accent-h) 30% 2% / 45%);
+
+    /* The face of an accent-filled key (a button). Its gradient always
+       moves the fill AWAY from the label colour, so it can only add
+       contrast: dark themes print dark ink on the accent, so the top
+       is lit; light themes print white, so the foot is shaded and
+       --vitra-key-shift is negative. */
+    --vitra-key-face: linear-gradient(to bottom, hsl(0deg 0% 100% / 18%), transparent 60%);
+    --vitra-key-shift: 12%;
+
     /* --- Typography (Premium Stack) --- */
-    --vitra-font-family: 'Inter', -apple-system, blinkmacsystemfont, sans-serif;
-    --vitra-font-heading: 'Outfit', sans-serif;
-    --vitra-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    /* Inter, Outfit and JetBrains Mono are opt-in: Vitra never requests
+       a font. Each stack therefore ends in the platform's own UI face,
+       so a page that loads none of them still gets Segoe UI / San
+       Francisco / Roboto rather than Arial. */
+    --vitra-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', sans-serif;
+    --vitra-font-heading: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', sans-serif;
+    --vitra-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', consolas, monospace;
     --vitra-font-size-xs: 0.75rem;   /* 12px */
     --vitra-font-size-sm: 0.875rem;  /* 14px */
     --vitra-font-size-base: 1rem;    /* 16px */
@@ -170,7 +197,6 @@
     /* --- Shader / CSS FX Tokens --- */
     --vitra-progress-ring-value: 0%;
     --vitra-noise-opacity: 0.035;
-    --vitra-shape-morph-duration: 12s;
   }
 
   /* @property registrations for smooth CSS shader animations */
@@ -180,17 +206,6 @@
     initial-value: 0%;
   }
 
-  @property --vitra-border-glow-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-  }
-
-  @property --vitra-noise-opacity {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0.035;
-  }
 
   /* Base body styles using token values */
   body {
@@ -200,61 +215,36 @@
     font-size: var(--vitra-font-size-base);
     line-height: var(--vitra-line-height-normal);
     margin: 0;
+
+    /* A word longer than its line (a URL, a hash) breaks instead of
+       pushing the page sideways */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 200ms var(--vitra-ease-out),
                 color 200ms var(--vitra-ease-out);
   }
 
-  h1 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-bold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.03em;
-    font-size: var(--vitra-h1-size);
-  }
-
-  h2 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-bold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.03em;
-    font-size: var(--vitra-h2-size);
-  }
-
-  h3 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--vitra-font-heading);
     font-weight: var(--vitra-font-weight-semibold);
     line-height: var(--vitra-line-height-tight);
     color: var(--vitra-color-text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    font-size: var(--vitra-h3-size);
+    text-wrap: balance;
   }
 
-  h4 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-semibold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.02em;
-    font-size: var(--vitra-h4-size);
+  h1, h2 {
+    font-weight: var(--vitra-font-weight-bold);
+    letter-spacing: -0.03em;
   }
 
-  h5, h6 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-semibold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.01em;
-  }
-
+  h5, h6 { letter-spacing: -0.01em; }
+  h1 { font-size: var(--vitra-h1-size); }
+  h2 { font-size: var(--vitra-h2-size); }
+  h3 { font-size: var(--vitra-h3-size); }
+  h4 { font-size: var(--vitra-h4-size); }
   h5 { font-size: var(--vitra-h5-size); }
   h6 { font-size: var(--vitra-h6-size); }
 
@@ -351,6 +341,12 @@
     --vitra-shadow-subtle: 0 1px 3px rgb(20 30 60 / 8%), 0 0 0 1px hsl(222deg 25% 15% / 5%);
     --vitra-shadow-medium: 0 4px 16px rgb(20 30 60 / 10%), 0 0 0 1px hsl(222deg 25% 15% / 6%);
     --vitra-shadow-elevated: 0 10px 32px rgb(20 30 60 / 12%), 0 0 0 1px hsl(222deg 25% 15% / 8%);
+    --vitra-light: hsl(0deg 0% 100%);
+    --vitra-light-edge-a: 85%;
+    --vitra-light-face-a: 55%;
+    --vitra-shade: hsl(222deg 30% 20% / 14%);
+    --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+    --vitra-key-shift: -10%;
 
     /* --vitra-glass-bg / --vitra-glass-bg-menu for this theme are set in
        src/02-glass.css, not here - see the comment there for why. */
@@ -379,6 +375,12 @@
       --vitra-shadow-subtle: 0 1px 3px rgb(20 30 60 / 8%), 0 0 0 1px hsl(222deg 25% 15% / 5%);
       --vitra-shadow-medium: 0 4px 16px rgb(20 30 60 / 10%), 0 0 0 1px hsl(222deg 25% 15% / 6%);
       --vitra-shadow-elevated: 0 10px 32px rgb(20 30 60 / 12%), 0 0 0 1px hsl(222deg 25% 15% / 8%);
+      --vitra-light: hsl(0deg 0% 100%);
+      --vitra-light-edge-a: 85%;
+      --vitra-light-face-a: 55%;
+      --vitra-shade: hsl(222deg 30% 20% / 14%);
+      --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+      --vitra-key-shift: -10%;
   
       /* --vitra-glass-bg / --vitra-glass-bg-menu for this theme are set in
        src/02-glass.css, not here - see the comment there for why. */
@@ -455,6 +457,12 @@
     --vitra-shadow-subtle: 0 1px 3px rgb(150 50 130 / 12%), 0 0 0 1px hsl(330deg 30% 60% / 8%);
     --vitra-shadow-medium: 0 4px 16px rgb(150 50 130 / 15%), 0 0 0 1px hsl(330deg 30% 60% / 10%);
     --vitra-shadow-elevated: 0 10px 32px rgb(150 50 130 / 20%), 0 0 0 1px hsl(330deg 30% 60% / 12%);
+    --vitra-light: hsl(0deg 0% 100%);
+    --vitra-light-edge-a: 85%;
+    --vitra-light-face-a: 55%;
+    --vitra-shade: hsl(330deg 30% 25% / 14%);
+    --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+    --vitra-key-shift: -10%;
 
     /* --vitra-glass-bg / --vitra-glass-bg-menu for this theme are set in
        src/02-glass.css, not here - see the comment there for why. */
@@ -641,6 +649,7 @@
     border-radius: var(--vitra-radius-md);
     position: relative;
     overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   /* Enhanced glass effect using backdrop-filter */
@@ -648,11 +657,13 @@
   /* Glass Variants - with webkit prefix for Safari < 15 */
   @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
     .vitra-glass {
-      background: var(--vitra-glass-bg);
+      /* The lit face keeps the pane readable as glass on a flat page,
+         where there is nothing behind it to blur. */
+      background: var(--vitra-light-face), var(--vitra-glass-bg);
       backdrop-filter: blur(var(--vitra-blur-md));
-      box-shadow: 
+      box-shadow:
         var(--vitra-shadow-medium),
-        inset 0 1px 1px hsl(0deg 0% 100% / 10%),
+        inset 0 1px 0 var(--vitra-light-edge),
         inset 0 -1px 1px hsl(0deg 0% 0% / 10%);
     }
 
@@ -718,6 +729,19 @@
     }
   }
 
+  /* ATMOSPHERE: a still sky for glass to sit on. Three soft pools of
+     the theme hue and its neighbours, painted once: no animation, no
+     blur filter, nothing for the compositor to redo. Put it on a
+     section (or the body) that has no scenery behind it. It replaces
+     the animated mesh gradient and glow orbs of 1.x. */
+  .vitra-atmosphere {
+    background-image:
+      radial-gradient(60% 50% at 15% 0%, hsl(var(--vitra-color-accent-h) 70% 50% / 16%), transparent),
+      radial-gradient(50% 45% at 90% 10%, hsl(calc(var(--vitra-color-accent-h) + 50) 70% 50% / 12%), transparent),
+      radial-gradient(70% 50% at 50% 100%, hsl(calc(var(--vitra-color-accent-h) - 25) 60% 40% / 14%), transparent);
+    background-repeat: no-repeat;
+  }
+
   /* Reflective Surface (Luxury addition) */
   .vitra-glass-reflect {
     background: linear-gradient(
@@ -774,35 +798,6 @@
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-
-  /* Breathe - subtle scale pulse */
-  @keyframes vitra-breathe {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-
-    50% {
-      transform: scale(1.05);
-      opacity: 1;
-    }
-  }
-
-  /* Gradient Shift - animated gradient background */
-  @keyframes vitra-gradient-shift {
-    0% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-
-    100% {
-      background-position: 0% 50%;
     }
   }
 
@@ -911,7 +906,6 @@
     animation-name: vitra-blur-in;
     animation-duration: var(--vitra-duration-slow, 500ms);
     animation-timing-function: var(--vitra-ease-luxury);
-    will-change: filter, opacity, transform;
   }
 
   /* ============================================
@@ -1008,156 +1002,20 @@
   }
 
   /* ============================================
-     CINEMATIC EFFECTS
-     Premium animated backgrounds, glowing orbs,
-     gradient text, and animated borders.
-     2026 design trend: living, breathing UI
+     GRADIENT TEXT & GLOW BORDER
      ============================================ */
 
-  /* WHICH AMBIENT LOOPS ARE STEPPED, AND WHY NOT ALL.
-     A continuously interpolated loop makes the compositor draw a fresh
-     frame on every vsync for as long as it is on screen. steps() on a
-     ~10Hz grid cuts that to ten draws a second - but each step is then
-     a visible jump unless it is too small to see. Measured on screen
-     (real Chromium and Firefox windows, largest change of any pixel
-     between two consecutive pictures, out of 255):
-       glow orbs, aurora  1-2 a step  -> stepped; nobody can see it
-       mesh gradient      3-5 a step, across the whole surface at once
-       gradient text      8 a step
-     The last two flicker at ten a second, right where the eye is most
-     sensitive to it, so they interpolate continuously (under 4 a
-     picture). steps() applies per keyframe interval, so each count
-     below is (interval length in seconds) x 10. */
-
-  /* --- Mesh Gradient Background --- */
-
-  /* The mesh lives on a 200% x 200% pseudo-element that pans with
-     transform, so the loop runs on the compositor. (It used to animate
-     background-position on the element itself, which is never
-     compositor-accelerated: a style recalc plus a full-surface repaint
-     on every frame, for as long as the page was open.) The four stops
-     visit the same corners the old background-position path did. */
-  @keyframes vitra-mesh-shift {
-    0% { transform: translate3d(0, -25%, 0); }
-    25% { transform: translate3d(-50%, 0, 0); }
-    50% { transform: translate3d(-50%, -50%, 0); }
-    75% { transform: translate3d(0, -50%, 0); }
-    100% { transform: translate3d(0, -25%, 0); }
-  }
-
-  .vitra-gradient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    background: var(--vitra-color-bg);
-  }
-
-  .vitra-gradient-bg::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 200%;
-    height: 200%;
-    background:
-      radial-gradient(ellipse at 20% 50%, hsl(var(--vitra-color-accent-h) 80% 60% / 20%) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 20%, hsl(calc(var(--vitra-color-accent-h) + 60) 80% 60% / 15%) 0%, transparent 50%),
-      radial-gradient(ellipse at 40% 80%, hsl(calc(var(--vitra-color-accent-h) - 30) 80% 60% / 15%) 0%, transparent 50%);
-    animation: vitra-mesh-shift 16s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  /* Paused by Vitra.motionGuard when offscreen */
-  .vitra-gradient-bg.vitra-motion-paused::before {
-    animation-play-state: paused;
-  }
-
-  /* --- Floating Glow Orb --- */
-  @keyframes vitra-float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(60px, -40px) scale(1.05); }
-    50% { transform: translate(-40px, 60px) scale(0.95); }
-    75% { transform: translate(40px, -60px) scale(1.02); }
-  }
-
-  @keyframes vitra-float-reverse {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(-50px, 30px) scale(0.95); }
-    50% { transform: translate(50px, -50px) scale(1.05); }
-    75% { transform: translate(-30px, 40px) scale(0.98); }
-  }
-
-  .vitra-glow-orb {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(40px);
-    opacity: 0.12;
-    will-change: transform;
-  }
-
-  /* Paused by Vitra.motionGuard when offscreen — infinite transform+filter
-     loops keep compositing every frame otherwise, even out of view. */
-  .vitra-glow-orb.vitra-motion-paused {
-    animation-play-state: paused;
-  }
-
-  .vitra-glow-orb-1 {
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, hsl(var(--vitra-color-accent-h) 100% 70%) 0%, transparent 70%);
-    top: -10%;
-    right: -5%;
-    animation: vitra-float 22s steps(55) infinite;
-  }
-
-  .vitra-glow-orb-2 {
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, hsl(calc(var(--vitra-color-accent-h) + 60) 100% 60%) 0%, transparent 70%);
-    bottom: -5%;
-    left: -5%;
-    animation: vitra-float-reverse 18s steps(45) infinite;
-  }
-
-  .vitra-glow-orb-3 {
-    width: 250px;
-    height: 250px;
-    background: radial-gradient(circle, hsl(calc(var(--vitra-color-accent-h) - 30) 100% 60%) 0%, transparent 70%);
-    top: 40%;
-    left: 50%;
-    animation: vitra-float 24s steps(60) infinite;
-    opacity: 0.08;
-  }
-
-  /* --- Animated Gradient Text --- */
-  @keyframes vitra-text-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
+  /* Static on purpose: background-clip: text can only move by
+     repainting the glyphs on every frame, so the 1.x shimmer cost a
+     main-thread paint for as long as the heading was on screen. */
   .vitra-gradient-text {
     background: linear-gradient(
-      135deg,
+      120deg,
       hsl(var(--vitra-color-accent-h) 85% var(--vitra-gradient-text-l)),
-      hsl(calc(var(--vitra-color-accent-h) + 40) 85% calc(var(--vitra-gradient-text-l) - 5%)),
-      hsl(calc(var(--vitra-color-accent-h) - 20) 85% var(--vitra-gradient-text-l)),
-      hsl(var(--vitra-color-accent-h) 85% var(--vitra-gradient-text-l))
+      hsl(calc(var(--vitra-color-accent-h) + 40) 85% calc(var(--vitra-gradient-text-l) - 5%))
     );
-    background-size: 300% 300%;
     background-clip: text;
     color: transparent;
-    animation: vitra-text-shift 6s ease-in-out infinite;
-  }
-
-  /* background-clip: text can only be animated by repainting the glyphs,
-     so this one cannot move to the compositor - Vitra.motionGuard pauses
-     it while the heading is offscreen so the cost is only paid when the
-     shimmer is actually visible. */
-  .vitra-gradient-text.vitra-motion-paused {
-    animation-play-state: paused;
   }
 
   /* Light theme: darken gradient text for contrast on light bg */
@@ -1198,7 +1056,6 @@
     translate: -50% -50%;
     z-index: -2;
     background: conic-gradient(
-      from var(--vitra-border-glow-angle, 0deg),
       hsl(var(--vitra-color-accent-h) 100% 70%),
       hsl(calc(var(--vitra-color-accent-h) + 60) 100% 60%),
       hsl(calc(var(--vitra-color-accent-h) - 30) 100% 65%),
@@ -1221,17 +1078,6 @@
     border-radius: inherit;
     background: var(--vitra-color-bg);
     z-index: -1;
-  }
-
-  /* --- Cinematic Hero (spotlight + gradient combo) --- */
-  .vitra-hero-spotlight {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .vitra-hero-spotlight .vitra-gradient-bg {
-    position: absolute;
-    z-index: 0;
   }
 
   /* ============================================
@@ -1262,29 +1108,6 @@
   }
 
   /* ============================================
-     PAGE ENTER ANIMATION
-     Fade + scale up on page load — instant premium feel
-     Add .vitra-page-enter to <body> or page wrapper
-     ============================================ */
-
-  @keyframes vitra-page-enter {
-    from {
-      opacity: 0;
-      transform: scale(0.98);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .vitra-page-enter {
-    animation: vitra-page-enter 0.8s var(--vitra-ease-luxury) both;
-    will-change: transform, opacity;
-  }
-
-  /* ============================================
      STAGGER SYSTEM
      Cascading delay for child elements.
      Usage: parent gets .vitra-stagger, children get .vitra-stagger-item
@@ -1301,35 +1124,6 @@
   .vitra-stagger > .vitra-stagger-item:nth-child(8) { animation-delay: 560ms; }
   .vitra-stagger > .vitra-stagger-item:nth-child(9) { animation-delay: 640ms; }
   .vitra-stagger > .vitra-stagger-item:nth-child(10) { animation-delay: 720ms; }
-
-  /* ============================================
-     3D TILT CARD
-     Perspective-based 3D tilt on hover.
-     Pairs with .vitra-card or any block element.
-     ============================================ */
-
-  .vitra-tilt-card {
-    /* perspective() lives in the transform itself: the `perspective`
-       property only affects children, so the card's own tilt rendered
-       as a flat squash. */
-    transform: perspective(1000px);
-    transform-style: preserve-3d;
-    transition: transform var(--vitra-duration-normal) var(--vitra-ease-luxury);
-  }
-
-  @media (hover: hover) {
-    .vitra-tilt-card:hover {
-      transform: perspective(1000px) rotateX(4deg) rotateY(-4deg);
-    }
-  }
-
-  .vitra-tilt-card:focus-visible {
-    transform: perspective(1000px) rotateX(4deg) rotateY(-4deg);
-  }
-
-  .vitra-tilt-card:active {
-    transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) scale(0.98);
-  }
 
   /* ============================================
      AURORA BACKGROUND
@@ -1473,18 +1267,6 @@
       background-clip: unset !important;
     }
 
-    .vitra-gradient-bg {
-      background: var(--vitra-color-bg) !important;
-    }
-
-    .vitra-gradient-bg::before {
-      display: none !important;
-    }
-
-    .vitra-glow-orb {
-      display: none !important;
-    }
-
     .vitra-border-glow::before {
       animation: none !important;
     }
@@ -1535,10 +1317,6 @@
     }
 
     /* Cinematic animations */
-    .vitra-tilt-card:hover {
-      transform: none !important;
-    }
-
     .vitra-aurora-bg::before,
     .vitra-aurora-bg::after,
     .vitra-aurora-layer {
@@ -1546,7 +1324,6 @@
       opacity: 0.05 !important;
     }
 
-    .vitra-page-enter,
     .vitra-text-reveal {
       animation: none !important;
       opacity: 1 !important;
@@ -1896,6 +1673,11 @@
       ============================================ */
 
   /* --- BUTTON BASE --- */
+
+  /* A raised, lit key. The face is graded (--vitra-key-face), the top edge
+     catches the light, and the shadow it casts carries its own colour.
+     Pressing pushes it into the page fast (the cast shadow goes, an inner
+     shade comes in); letting go springs it back. */
   .vitra-btn {
     display: inline-flex;
     align-items: center;
@@ -1910,26 +1692,66 @@
     border: 1px solid transparent;
     border-radius: var(--vitra-radius-md);
     background-color: var(--vitra-color-accent);
+    background-image: var(--vitra-key-face);
+    background-origin: border-box;
     color: var(--vitra-color-text-inverse);
+    box-shadow:
+      inset 0 1px 0 hsl(0deg 0% 100% / 30%),
+      0 1px 2px hsl(0deg 0% 0% / 30%),
+      0 8px 18px -8px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 60%);
     cursor: pointer;
     user-select: none;
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 color var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                 transform var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
+                box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
+                transform var(--vitra-duration-spring) var(--vitra-ease-spring-soft);
     box-sizing: border-box;
     position: relative;
-    overflow: hidden;
+
+    /* No overflow: hidden (it only existed to clip the 1.x ripple, and
+       it cut a long label off at both ends): a label that cannot fit
+       wraps, inside whatever width the button is given. */
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* --- BUTTON VARIANTS --- */
+
+  /* Solid: the default face with a wider halo, for the one primary action */
+  .vitra-btn-solid {
+    box-shadow:
+      inset 0 1px 0 hsl(0deg 0% 100% / 30%),
+      0 1px 2px hsl(0deg 0% 0% / 30%),
+      0 10px 28px -6px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 70%);
+  }
+
+  /* Gradient: the accent runs into its neighbour on the wheel, lighter
+     or darker by --vitra-key-shift so the label never loses contrast */
+  .vitra-btn-gradient {
+    background-image: linear-gradient(
+      120deg,
+      transparent,
+      hsl(calc(var(--vitra-color-accent-h) + 25) var(--vitra-color-accent-s) calc(var(--vitra-color-accent-l) + var(--vitra-key-shift)))
+    );
+  }
+
+  /* Ghost and glass are not lit keys: no face gradient, no cast colour */
+  .vitra-btn-ghost {
+    background-color: transparent;
+    background-image: none;
+    border-color: var(--vitra-color-accent);
+    color: var(--vitra-color-accent);
+    box-shadow: none;
+  }
 
   .vitra-btn-glass {
     background: var(--vitra-glass-bg-fallback);
     border-color: var(--vitra-color-border);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-subtle);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-subtle);
   }
 
   @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
@@ -1938,66 +1760,48 @@
     }
   }
 
-  .vitra-btn-glass::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(to bottom, hsl(0deg 0% 100% / 15%), transparent);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .vitra-btn-ghost {
-    background-color: transparent;
-    border-color: var(--vitra-color-accent);
-    color: var(--vitra-color-accent);
-  }
-
-  .vitra-btn-ghost:hover {
-    background-color: hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 10%);
-  }
-
-  .vitra-btn-solid {
-    background-color: var(--vitra-color-accent);
-    color: var(--vitra-color-text-inverse);
-    box-shadow: 0 4px 14px 0 hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 39%);
-  }
-
-  .vitra-btn-gradient {
-    background: linear-gradient(135deg, var(--vitra-color-accent), var(--vitra-color-accent-hover));
-    color: var(--vitra-color-text-inverse);
-  }
-
   /* --- BUTTON STATES --- */
 
   /* hover: hover keeps the lift from sticking after a tap on touch screens */
   @media (hover: hover) {
     .vitra-btn:hover:not(:disabled) {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: var(--vitra-shadow-elevated);
+      transform: translateY(-1px);
+      background-color: var(--vitra-color-accent-hover);
+    }
+
+    .vitra-btn-ghost:hover:not(:disabled) {
+      background-color: hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 12%);
+    }
+
+    .vitra-btn-glass:hover:not(:disabled) {
+      background-color: var(--vitra-color-surface-hover);
+      border-color: var(--vitra-color-border-hover);
     }
   }
 
-  .vitra-btn-glass:hover:not(:disabled) {
-    background-color: var(--vitra-color-surface-hover);
-    border-color: var(--vitra-color-border-hover);
-  }
-
-  .vitra-btn-solid:hover:not(:disabled) {
-    background-color: var(--vitra-color-accent-hover);
-    box-shadow: 0 6px 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
-  }
-
   .vitra-btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 2px 5px hsl(0deg 0% 0% / 28%);
+    transition-duration: 90ms;
+    transition-timing-function: var(--vitra-ease-out);
+  }
+
+  .vitra-btn-ghost:active:not(:disabled) {
+    box-shadow: none;
   }
 
   .vitra-btn:focus-visible {
     outline: 2px solid var(--vitra-color-accent);
     outline-offset: 2px;
+  }
+
+  /* Unlit and flat: nothing to press */
+  .vitra-btn:disabled,
+  .vitra-btn[aria-disabled="true"] {
+    background-image: none;
+    box-shadow: none;
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* --- BUTTON SIZE VARIANTS --- */
@@ -2045,14 +1849,16 @@
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-lg);
     background-color: var(--vitra-color-surface);
+    background-image: var(--vitra-light-face);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-medium);
-    transition: transform var(--vitra-duration-normal) var(--vitra-ease-luxury),
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-medium);
+    transition: transform var(--vitra-duration-spring) var(--vitra-ease-spring-soft),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury);
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   /* --- CARD VARIANTS --- */
@@ -2083,8 +1889,11 @@
 
   @media (hover: hover) {
     .vitra-card-hover:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--vitra-shadow-elevated), 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 10%);
+      transform: translateY(-4px);
+      box-shadow:
+        inset 0 1px 0 var(--vitra-light-edge),
+        var(--vitra-shadow-elevated),
+        0 18px 40px -18px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
       border-color: var(--vitra-color-border-hover);
     }
   }
@@ -2204,6 +2013,9 @@
     border: 1px solid var(--vitra-color-border-control);
     border-radius: var(--vitra-radius-md);
     background-color: var(--vitra-color-surface);
+
+    /* A well, not a key: shaded under its top lip */
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
     transition: border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 background-color var(--vitra-duration-normal) var(--vitra-ease-luxury);
@@ -2211,11 +2023,18 @@
     outline: none;
   }
 
-  /* Focus state - glowing border */
+  /* Focus: the ring lands on the field, the well stays */
   .vitra-input:focus {
     border-color: var(--vitra-color-accent);
-    box-shadow: 0 0 0 4px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 15%);
+    box-shadow:
+      inset 0 2px 3px -1px var(--vitra-shade),
+      0 0 0 3px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 25%);
     background-color: var(--vitra-color-surface-hover);
+  }
+
+  .vitra-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* Glass input variant - solid fallback when backdrop-filter
@@ -2313,8 +2132,12 @@
     background-position: 3px 50%;
     border: 1px solid var(--vitra-color-border-control);
     border-radius: var(--vitra-radius-full);
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
+
+    /* The thumb is thrown across and settles (a spring); colours just fade */
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                background-position var(--vitra-duration-normal) var(--vitra-ease-luxury),
+                background-position var(--vitra-duration-spring) var(--vitra-ease-spring),
+                background-size var(--vitra-duration-fast) var(--vitra-ease-out),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
     position: relative;
@@ -2324,12 +2147,28 @@
     background-color: var(--vitra-color-accent);
     background-image: radial-gradient(circle closest-side, var(--vitra-color-text-inverse) 88%, transparent 96%);
     background-position: 23px 50%;
-    box-shadow: 0 0 10px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%);
+    box-shadow:
+      inset 0 2px 3px -1px var(--vitra-shade),
+      0 0 12px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
+  }
+
+  /* Held down, the thumb squashes towards the side it is about to leave for */
+  .vitra-toggle-label:active::before {
+    background-size: 23px 18px;
+  }
+
+  .vitra-toggle:checked + .vitra-toggle-label:active::before {
+    background-position: 18px 50%;
   }
 
   .vitra-toggle:focus-visible + .vitra-toggle-label::before {
     outline: 2px solid var(--vitra-color-accent);
     outline-offset: 2px;
+  }
+
+  .vitra-toggle:disabled + .vitra-toggle-label {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* --- RADIO BUTTON / CHECKBOX --- */
@@ -2359,7 +2198,23 @@
     cursor: pointer;
     background-color: var(--vitra-color-surface);
     border: 1px solid var(--vitra-color-border-control);
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
     box-sizing: border-box;
+    transition: background-color var(--vitra-duration-fast) var(--vitra-ease-out),
+                border-color var(--vitra-duration-fast) var(--vitra-ease-out);
+  }
+
+  /* The mark lands with a small overshoot instead of blinking on */
+  @keyframes vitra-mark-in {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  .vitra-radio input[type="radio"]:checked::before,
+  .vitra-checkbox input[type="checkbox"]:checked::before {
+    animation: vitra-mark-in var(--vitra-duration-normal) var(--vitra-ease-spring) both;
   }
 
   .vitra-radio input[type="radio"] {
@@ -2622,7 +2477,7 @@
     /* Styling */
     background-color: var(--vitra-color-bg);
     border-left: 1px solid var(--vitra-color-border);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
 
     /* Layout */
     display: flex;
@@ -2871,13 +2726,13 @@
   [data-theme="pastel"] .vitra-modal-content {
     background: var(--vitra-glass-bg-menu);
     border-color: var(--vitra-color-border);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
   }
   @media (prefers-color-scheme: light) {
     [data-theme="auto"] .vitra-modal-content {
       background: var(--vitra-glass-bg-menu);
       border-color: var(--vitra-color-border);
-      box-shadow: var(--vitra-shadow-elevated);
+      box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
     }
   }
 
@@ -3062,10 +2917,14 @@
     font-weight: var(--vitra-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    gap: var(--vitra-space-1);
     border-radius: var(--vitra-radius-full);
     max-width: 100%;
     overflow-wrap: anywhere;
     background-color: var(--vitra-color-accent);
+    background-image: var(--vitra-key-face);
+    background-origin: border-box;
+    box-shadow: inset 0 1px 0 hsl(0deg 0% 100% / 28%);
     color: var(--vitra-color-text-inverse);
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 color var(--vitra-duration-normal) var(--vitra-ease-luxury),
@@ -3078,6 +2937,7 @@
     background: var(--vitra-glass-bg-fallback);
     border: 1px solid var(--vitra-color-border);
     color: var(--vitra-color-text-primary);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge);
   }
 
   @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
@@ -3110,6 +2970,16 @@
 
   /* --- BADGE COLOR VARIANTS --- */
 
+  /* The four status fills carry the same dark ink in every theme, so
+     their face is always lit from the top (never the shaded foot that
+     light themes give --vitra-key-face) */
+  .vitra-badge-success,
+  .vitra-badge-warning,
+  .vitra-badge-error,
+  .vitra-badge-info {
+    background-image: linear-gradient(to bottom, hsl(0deg 0% 100% / 18%), transparent 60%);
+  }
+
   /* Success badge */
   .vitra-badge-success {
     background-color: var(--vitra-color-success);
@@ -3137,6 +3007,8 @@
   /* Ghost badge (outline style) */
   .vitra-badge-ghost {
     background-color: transparent;
+    background-image: none;
+    box-shadow: none;
     color: var(--vitra-color-accent);
     border: 1px solid var(--vitra-color-accent);
   }
@@ -3149,9 +3021,9 @@
     display: inline-block;
     width: 6px;
     height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: currentcolor;
-    margin-inline-end: var(--vitra-space-1);
   }
 
   /* --- AVATAR BASE --- */
@@ -3592,6 +3464,7 @@
     /* Track styling */
     height: 8px;
     background-color: var(--vitra-color-surface);
+    box-shadow: inset 0 1px 2px var(--vitra-shade);
     border-radius: var(--vitra-radius-full);
 
     /* Overflow hidden for rounded corners */
@@ -3608,8 +3481,9 @@
     /* Height matches container */
     height: 100%;
 
-    /* Fill color */
+    /* Fill color, lit along its top like every raised surface */
     background-color: var(--vitra-color-accent);
+    background-image: linear-gradient(to bottom, hsl(0deg 0% 100% / 28%), transparent 65%);
 
     /* Rounded corners */
     border-radius: var(--vitra-radius-full);
@@ -3811,7 +3685,7 @@
     border-radius: var(--vitra-radius-md);
     padding: var(--vitra-space-3) var(--vitra-space-4);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
     display: flex;
     align-items: center;
     gap: var(--vitra-space-3);
@@ -3910,7 +3784,7 @@
     background: var(--vitra-glass-bg-fallback);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
     padding: var(--vitra-space-2) 0;
     opacity: 0;
     transform: translateY(-10px);
@@ -4226,11 +4100,38 @@
     border-radius: var(--vitra-radius-md);
     border: 1px solid var(--vitra-color-border);
     background: var(--vitra-color-surface);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge);
     color: var(--vitra-color-text-primary);
     font-size: var(--vitra-font-size-sm);
     line-height: var(--vitra-line-height-normal);
     overflow-wrap: anywhere;
     position: relative;
+  }
+
+  /* Status icons: drawn (a mask filled with the status colour), not font
+     glyphs - those differed in width and style from one platform to the
+     next, so each variant started its text at a different x. The box is
+     as tall as a line of the alert's text, which centres the icon on the
+     first line however many lines follow. */
+  .vitra-alert-success::before,
+  .vitra-alert-warning::before,
+  .vitra-alert-error::before,
+  .vitra-alert-info::before {
+    content: '';
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: calc(var(--vitra-font-size-sm) * var(--vitra-line-height-normal));
+    mask: center / 1.25rem no-repeat;
+  }
+
+  /* Forced colours repaint backgrounds: keep the icon visible */
+  @media (forced-colors: active) {
+    .vitra-alert-success::before,
+    .vitra-alert-warning::before,
+    .vitra-alert-error::before,
+    .vitra-alert-info::before {
+      forced-color-adjust: none;
+    }
   }
 
   /* Alert variants */
@@ -4241,10 +4142,8 @@
   }
 
   .vitra-alert-success::before {
-    content: '✓';
-    color: var(--vitra-color-success);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-success);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-warning {
@@ -4254,10 +4153,8 @@
   }
 
   .vitra-alert-warning::before {
-    content: '⚠';
-    color: var(--vitra-color-warning);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-warning);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19zM12 10v4M12 17h.01'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-error {
@@ -4267,10 +4164,8 @@
   }
 
   .vitra-alert-error::before {
-    content: '✕';
-    color: var(--vitra-color-error);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-error);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-info {
@@ -4280,10 +4175,8 @@
   }
 
   .vitra-alert-info::before {
-    content: 'ℹ';
-    color: var(--vitra-color-info);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-info);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
   }
 
   /* Alert glass variant - solid fallback when backdrop-filter
@@ -4303,12 +4196,27 @@
 
   /* Alert dismiss button */
   .vitra-alert-dismiss {
-    margin-inline-start: auto;
+    --vitra-alert-dismiss-size: 1.75rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--vitra-alert-dismiss-size);
+    height: var(--vitra-alert-dismiss-size);
+
+    /* Centred on the first line of text (not pushed below it by its own
+       padding, which also made the whole alert taller), and pulled half
+       a step into the corner */
+    margin-block: calc((var(--vitra-font-size-sm) * var(--vitra-line-height-normal) - var(--vitra-alert-dismiss-size)) / 2);
+    margin-inline: auto calc(var(--vitra-space-2) * -1);
+    padding: 0;
     background: none;
     border: none;
     cursor: pointer;
     color: var(--vitra-color-text-secondary);
-    padding: var(--vitra-space-1);
+    font: inherit;
+    font-size: var(--vitra-font-size-lg);
+    line-height: 1;
     border-radius: var(--vitra-radius-sm);
     flex-shrink: 0;
     transition: color var(--vitra-duration-fast) var(--vitra-ease-default),
@@ -4320,10 +4228,14 @@
     background-color: var(--vitra-color-surface-hover);
   }
 
+  .vitra-alert-dismiss:focus-visible {
+    outline: 2px solid var(--vitra-color-accent);
+    outline-offset: 2px;
+  }
+
   @media (pointer: coarse) {
     .vitra-alert-dismiss {
-      min-width: 44px;
-      min-height: 44px;
+      --vitra-alert-dismiss-size: 44px;
     }
   }
 

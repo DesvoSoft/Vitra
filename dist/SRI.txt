@@ -1,8 +1,8 @@
-vitra.min.css: sha256-2OyRLn3Y5YKEEEfm8Ag2Xw6t1Iecy/yj7wif5LoDKyQ=
-vitra.min.js: sha256-XfDZdHFCtz3eXkyZ82L9abRDbp+yhwDFOvvsWNpqjFw=
-vitra.core.css: sha256-BCtODzqLcGLnd3MWpsQXZsJBT8Zh1cFjWDGXmzsN+bU=
-vitra.core.min.css: sha256-00CyDrZVbT+v5bEM8scE7RGkYZvhSHraDrlVUaeD/2E=
+vitra.min.css: sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=
+vitra.min.js: sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=
+vitra.core.css: sha256-dQ1bYPBzvkKyiFCREY/Qp3OdDnEMHBAdvRP2yHpxcFg=
+vitra.core.min.css: sha256-PANigOQrWtviNH8UgdoYNrr8buOzLcmHWyjem0XWm6o=
 vitra.scenery.css: sha256-mJ+l8rOUNiZQzZXKjpyxtLxFVL4KUqGdEHUK2kfkp0Y=
 vitra.scenery.min.css: sha256-iCmCgZ0clZqZcnlK1t2YVQqSf0LmVD8+pqPA9MLAn+E=
-vitra.effects.css: sha256-D9fvTDJC/nKfkFdfF93txB8A3jTJRb3ePtOUYsm0orU=
-vitra.effects.min.css: sha256-garXeDa1FVvLFlPb7E1PFC4zE+t0Fq4ANI3T6PQjlSs=
+vitra.effects.css: sha256-ik0rjfrIDtpN+UZHXQ2KOezw8icjnWaoJSfltR2bbiI=
+vitra.effects.min.css: sha256-LA+3VC5oMQgMesEAulloLFQmN3D4dlWfStUOUKIyuxw=

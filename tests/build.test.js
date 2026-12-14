@@ -283,7 +283,7 @@ describe('scripts/build-css.js', () => {
 
 describe('JS builds (run `npm run build` first)', () => {
   const dist = (f) => path.join(__dirname, '..', 'dist', f);
-  const API = ['theme', 'particles', 'reveal', 'ripple', 'modal', 'drawer', 'tooltip', 'toast', 'dropdown', 'spotlight', 'scenery', 'motionGuard', 'destroyAll'];
+  const API = ['theme', 'particles', 'reveal', 'modal', 'drawer', 'tooltip', 'toast', 'dropdown', 'spotlight', 'scenery', 'motionGuard', 'destroyAll'];
 
   it('ESM build has named exports and a default with the same members', async () => {
     const mod = await import(pathToFileURL(dist('vitra.esm.js')).href);

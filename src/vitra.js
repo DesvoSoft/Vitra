@@ -2,7 +2,7 @@
 
 /**
  * Vitra CSS Framework - optional JavaScript modules
- * (theme, particles, reveal, ripple, modal, drawer, tooltip, toast, dropdown,
+ * (theme, particles, reveal, modal, drawer, tooltip, toast, dropdown,
  * spotlight, scenery, motionGuard). ES module source: dist/vitra.esm.js and
  * dist/vitra.cjs are built from this file, the script-tag builds from
  * vitra.iife.js. Auto-initialises on DOMContentLoaded (see _parseDataConfig).
@@ -696,50 +696,6 @@ const reveal = (() => {
     reset,
     destroy
   };
-})();
-
-// =========================================================================
-// RIPPLE MODULE
-// Material-like click ripple effect
-// =========================================================================
-
-const ripple = (() => {
-  let _clickHandler = null;
-
-  const init = () => {
-    if (_clickHandler) return;
-    _clickHandler = (e) => {
-      const target = e.target.closest('.vitra-ripple');
-      if (!target) return;
-
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      // detail 0 = keyboard / programmatic click: no pointer, start from the centre
-      const key = e.detail === 0;
-      const x = (key ? rect.width / 2 : e.clientX - rect.left) - size / 2;
-      const y = (key ? rect.height / 2 : e.clientY - rect.top) - size / 2;
-
-      const span = document.createElement('span');
-      span.className = 'vitra-ripple-effect';
-      span.style.width = `${size}px`;
-      span.style.height = `${size}px`;
-      span.style.left = `${x}px`;
-      span.style.top = `${y}px`;
-
-      target.appendChild(span);
-      span.addEventListener('animationend', () => span.remove(), { once: true });
-    };
-    document.addEventListener('click', _clickHandler);
-  };
-
-  const destroy = () => {
-    if (_clickHandler) {
-      document.removeEventListener('click', _clickHandler);
-      _clickHandler = null;
-    }
-  };
-
-  return { init, destroy };
 })();
 
 // =========================================================================
@@ -1553,15 +1509,15 @@ const scenery = (() => {
 
 // =========================================================================
 // MOTION GUARD MODULE
-// Pauses infinite ambient animations (glow orbs, aurora, mesh gradient,
-// gradient text, scenery, particles, loaders, noise) while
+// Pauses infinite ambient animations (aurora, glow border, scenery,
+// particles, loaders) while
 // their container is offscreen, so long-running blur/transform loops
 // don't keep compositing every frame on sections the user has scrolled past.
 // =========================================================================
 const motionGuard = (() => {
   // Particles are paused through their container ([data-vitra-particles],
   // or whatever spawn() appended them to, which it observes).
-  const SELECTOR = '.vitra-glow-orb, .vitra-aurora-bg, .vitra-aurora-layer, .vitra-aurora-layer-1, .vitra-aurora-layer-2, .vitra-gradient-bg, .vitra-gradient-text, .vitra-border-glow, .vitra-shape-morph, .vitra-gradient-rotate, .vitra-scenery, .vitra-scenery-inline, [data-vitra-particles], .vitra-spinner, .vitra-skeleton, .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate, .vitra-noise-overlay';
+  const SELECTOR = '.vitra-aurora-bg, .vitra-aurora-layer, .vitra-border-glow, .vitra-scenery, .vitra-scenery-inline, [data-vitra-particles], .vitra-spinner, .vitra-skeleton, .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate';
   const PAUSED_CLASS = 'vitra-motion-paused';
 
   let _observer = null;
@@ -1642,7 +1598,7 @@ const _parseDataConfig = () => {
     ['reveal', r, () => reveal.init(typeof r === 'object' ? r : {})],
     // Default-on modules, in this order (scenery before the guard, which
     // observes the result); each is skipped when its key is false.
-    ...Object.entries({ ripple, toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard })
+    ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard })
       .map(([k, m]) => [k, config[k] !== false, m.init])
   ].forEach(([k, on, f]) => {
     // One module failing to start must not keep the next ones from starting
@@ -1677,7 +1633,6 @@ if (typeof document !== 'undefined') {
 // Global destroy: clean up all modules
 const destroyAll = () => {
   reveal.destroy();
-  ripple.destroy();
   modal.destroy();
   drawer.destroy();
   tooltip.destroy();
@@ -1694,7 +1649,6 @@ const Vitra = {
   theme,
   particles,
   reveal,
-  ripple,
   modal,
   drawer,
   tooltip,
@@ -1706,7 +1660,7 @@ const Vitra = {
   destroyAll
 };
 
-export { theme, particles, reveal, ripple, modal, drawer, tooltip, toast, dropdown, spotlight, scenery, motionGuard, destroyAll };
+export { theme, particles, reveal, modal, drawer, tooltip, toast, dropdown, spotlight, scenery, motionGuard, destroyAll };
 export default Vitra;
 
 // Also attach to window for script tag usage

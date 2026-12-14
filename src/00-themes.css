@@ -45,6 +45,12 @@
     --vitra-shadow-subtle: 0 1px 3px rgb(20 30 60 / 8%), 0 0 0 1px hsl(222deg 25% 15% / 5%);
     --vitra-shadow-medium: 0 4px 16px rgb(20 30 60 / 10%), 0 0 0 1px hsl(222deg 25% 15% / 6%);
     --vitra-shadow-elevated: 0 10px 32px rgb(20 30 60 / 12%), 0 0 0 1px hsl(222deg 25% 15% / 8%);
+    --vitra-light: hsl(0deg 0% 100%);
+    --vitra-light-edge-a: 85%;
+    --vitra-light-face-a: 55%;
+    --vitra-shade: hsl(222deg 30% 20% / 14%);
+    --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+    --vitra-key-shift: -10%;
 
     /* --vitra-glass-bg / --vitra-glass-bg-menu for this theme are set in
        src/02-glass.css, not here - see the comment there for why. */
@@ -101,6 +107,12 @@
     --vitra-shadow-subtle: 0 1px 3px rgb(150 50 130 / 12%), 0 0 0 1px hsl(330deg 30% 60% / 8%);
     --vitra-shadow-medium: 0 4px 16px rgb(150 50 130 / 15%), 0 0 0 1px hsl(330deg 30% 60% / 10%);
     --vitra-shadow-elevated: 0 10px 32px rgb(150 50 130 / 20%), 0 0 0 1px hsl(330deg 30% 60% / 12%);
+    --vitra-light: hsl(0deg 0% 100%);
+    --vitra-light-edge-a: 85%;
+    --vitra-light-face-a: 55%;
+    --vitra-shade: hsl(330deg 30% 25% / 14%);
+    --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+    --vitra-key-shift: -10%;
 
     /* --vitra-glass-bg / --vitra-glass-bg-menu for this theme are set in
        src/02-glass.css, not here - see the comment there for why. */

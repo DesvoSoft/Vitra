@@ -500,37 +500,6 @@
       destroy
     };
   })();
-  var ripple = /* @__PURE__ */ (() => {
-    let _clickHandler = null;
-    const init = () => {
-      if (_clickHandler) return;
-      _clickHandler = (e) => {
-        const target = e.target.closest(".vitra-ripple");
-        if (!target) return;
-        const rect = target.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const key = e.detail === 0;
-        const x = (key ? rect.width / 2 : e.clientX - rect.left) - size / 2;
-        const y = (key ? rect.height / 2 : e.clientY - rect.top) - size / 2;
-        const span = document.createElement("span");
-        span.className = "vitra-ripple-effect";
-        span.style.width = `${size}px`;
-        span.style.height = `${size}px`;
-        span.style.left = `${x}px`;
-        span.style.top = `${y}px`;
-        target.appendChild(span);
-        span.addEventListener("animationend", () => span.remove(), { once: true });
-      };
-      document.addEventListener("click", _clickHandler);
-    };
-    const destroy = () => {
-      if (_clickHandler) {
-        document.removeEventListener("click", _clickHandler);
-        _clickHandler = null;
-      }
-    };
-    return { init, destroy };
-  })();
   var modal = /* @__PURE__ */ (() => {
     let _active = null;
     const _closeEntry = (en) => {
@@ -1143,7 +1112,7 @@
     return { init, mount, destroy };
   })();
   var motionGuard = /* @__PURE__ */ (() => {
-    const SELECTOR = ".vitra-glow-orb, .vitra-aurora-bg, .vitra-aurora-layer, .vitra-aurora-layer-1, .vitra-aurora-layer-2, .vitra-gradient-bg, .vitra-gradient-text, .vitra-border-glow, .vitra-shape-morph, .vitra-gradient-rotate, .vitra-scenery, .vitra-scenery-inline, [data-vitra-particles], .vitra-spinner, .vitra-skeleton, .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate, .vitra-noise-overlay";
+    const SELECTOR = ".vitra-aurora-bg, .vitra-aurora-layer, .vitra-border-glow, .vitra-scenery, .vitra-scenery-inline, [data-vitra-particles], .vitra-spinner, .vitra-skeleton, .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate";
     const PAUSED_CLASS = "vitra-motion-paused";
     let _observer = null;
     let initialized = false;
@@ -1201,7 +1170,7 @@
       ["reveal", r, () => reveal.init(typeof r === "object" ? r : {})],
       // Default-on modules, in this order (scenery before the guard, which
       // observes the result); each is skipped when its key is false.
-      ...Object.entries({ ripple, toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard }).map(([k, m]) => [k, config[k] !== false, m.init])
+      ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard }).map(([k, m]) => [k, config[k] !== false, m.init])
     ].forEach(([k, on, f]) => {
       if (on) try {
         f();
@@ -1231,7 +1200,6 @@
   }
   var destroyAll = () => {
     reveal.destroy();
-    ripple.destroy();
     modal.destroy();
     drawer.destroy();
     tooltip.destroy();
@@ -1246,7 +1214,6 @@
     theme,
     particles,
     reveal,
-    ripple,
     modal,
     drawer,
     tooltip,

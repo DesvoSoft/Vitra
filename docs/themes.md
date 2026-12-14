@@ -233,8 +233,13 @@ Each theme defines the following `--vitra-*` properties:
 | `--vitra-color-accent-h` | Accent hue | ✅ Decorative themes override |
 | `--vitra-color-accent-s` | Accent saturation | ✅ Decorative themes override |
 | `--vitra-color-accent-l` | Accent lightness | ✅ Decorative themes override |
-| `--vitra-border-glow-angle` | Animated border start angle | Base value only |
-| `--vitra-gradient-text-l` | Lightness of the animated gradient text | Base 55%, `light` sets 35% |
+| `--vitra-light` | Colour of the light that falls on surfaces | Base is accent-tinted; `light` and `pastel` set white |
+| `--vitra-light-edge-a` | Opacity of the lit top edge | Base 16%; `light` and `pastel` set 85% |
+| `--vitra-light-face-a` | Opacity of the lit face gradient | Base 6%; `light` and `pastel` set 55% |
+| `--vitra-shade` | Colour of the shade in recessed wells and cast shadows | Base is a dark accent-tinted tone; `light` and `pastel` set a soft one |
+| `--vitra-key-face` | Gradient on the face of an accent-filled button | Base lights the top (dark ink on the accent); `light` and `pastel` shade the foot (white ink) |
+| `--vitra-key-shift` | Lightness step of the far stop of `.vitra-btn-gradient` | `12%` in the base; `-10%` in `light` and `pastel` |
+| `--vitra-gradient-text-l` | Lightness of the gradient text | Base 55%, `light` sets 35% |
 
 **Note:** Decorative themes (pastel, neon, ocean, emerald) inherit shadow and premium token values from the default dark theme unless explicitly overridden.
 
@@ -401,6 +406,19 @@ html[data-theme="brand"] {
   --vitra-color-text-secondary: rgba(...);
   --vitra-color-border: rgba(...);
   --vitra-shadow-glow: 0 0 20px rgba(...);
+}
+```
+
+**The light model.** One light falls on every component from above. Raised things (buttons, cards, modal, drawer, toast, dropdown, glass) catch it on their top edge and fade down their face; recessed things (inputs, toggle track, checkbox and radio, progress track) are shaded under their top lip. Three tokens are inputs a theme tunes: `--vitra-light`, `--vitra-light-edge-a` and `--vitra-light-face-a`, plus `--vitra-shade`. Components read the results derived from them (`--vitra-light-edge`, `--vitra-light-face`), so you do not set those. The defaults suit a dark scheme. A theme with a light colour scheme should set `--vitra-light` to white, raise the two alphas, and soften `--vitra-shade`, as `light` and `pastel` do in `src/00-themes.css`:
+
+```css
+html[data-theme="brand-light"] {
+  --vitra-light: hsl(0deg 0% 100%);
+  --vitra-light-edge-a: 85%;
+  --vitra-light-face-a: 55%;
+  --vitra-shade: hsl(222deg 30% 20% / 14%);
+  --vitra-key-face: linear-gradient(to bottom, transparent 40%, hsl(0deg 0% 0% / 14%));
+  --vitra-key-shift: -10%;
 }
 ```
 

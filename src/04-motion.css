@@ -37,35 +37,6 @@
     }
   }
 
-
-  /* Breathe - subtle scale pulse */
-  @keyframes vitra-breathe {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-
-    50% {
-      transform: scale(1.05);
-      opacity: 1;
-    }
-  }
-
-  /* Gradient Shift - animated gradient background */
-  @keyframes vitra-gradient-shift {
-    0% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-
   /* Blur In - elegant reveal with blur */
   @keyframes vitra-blur-in {
     from {
@@ -171,7 +142,6 @@
     animation-name: vitra-blur-in;
     animation-duration: var(--vitra-duration-slow, 500ms);
     animation-timing-function: var(--vitra-ease-luxury);
-    will-change: filter, opacity, transform;
   }
 
   /* ============================================
@@ -268,156 +238,20 @@
   }
 
   /* ============================================
-     CINEMATIC EFFECTS
-     Premium animated backgrounds, glowing orbs,
-     gradient text, and animated borders.
-     2026 design trend: living, breathing UI
+     GRADIENT TEXT & GLOW BORDER
      ============================================ */
 
-  /* WHICH AMBIENT LOOPS ARE STEPPED, AND WHY NOT ALL.
-     A continuously interpolated loop makes the compositor draw a fresh
-     frame on every vsync for as long as it is on screen. steps() on a
-     ~10Hz grid cuts that to ten draws a second - but each step is then
-     a visible jump unless it is too small to see. Measured on screen
-     (real Chromium and Firefox windows, largest change of any pixel
-     between two consecutive pictures, out of 255):
-       glow orbs, aurora  1-2 a step  -> stepped; nobody can see it
-       mesh gradient      3-5 a step, across the whole surface at once
-       gradient text      8 a step
-     The last two flicker at ten a second, right where the eye is most
-     sensitive to it, so they interpolate continuously (under 4 a
-     picture). steps() applies per keyframe interval, so each count
-     below is (interval length in seconds) x 10. */
-
-  /* --- Mesh Gradient Background --- */
-
-  /* The mesh lives on a 200% x 200% pseudo-element that pans with
-     transform, so the loop runs on the compositor. (It used to animate
-     background-position on the element itself, which is never
-     compositor-accelerated: a style recalc plus a full-surface repaint
-     on every frame, for as long as the page was open.) The four stops
-     visit the same corners the old background-position path did. */
-  @keyframes vitra-mesh-shift {
-    0% { transform: translate3d(0, -25%, 0); }
-    25% { transform: translate3d(-50%, 0, 0); }
-    50% { transform: translate3d(-50%, -50%, 0); }
-    75% { transform: translate3d(0, -50%, 0); }
-    100% { transform: translate3d(0, -25%, 0); }
-  }
-
-  .vitra-gradient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    background: var(--vitra-color-bg);
-  }
-
-  .vitra-gradient-bg::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 200%;
-    height: 200%;
-    background:
-      radial-gradient(ellipse at 20% 50%, hsl(var(--vitra-color-accent-h) 80% 60% / 20%) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 20%, hsl(calc(var(--vitra-color-accent-h) + 60) 80% 60% / 15%) 0%, transparent 50%),
-      radial-gradient(ellipse at 40% 80%, hsl(calc(var(--vitra-color-accent-h) - 30) 80% 60% / 15%) 0%, transparent 50%);
-    animation: vitra-mesh-shift 16s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  /* Paused by Vitra.motionGuard when offscreen */
-  .vitra-gradient-bg.vitra-motion-paused::before {
-    animation-play-state: paused;
-  }
-
-  /* --- Floating Glow Orb --- */
-  @keyframes vitra-float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(60px, -40px) scale(1.05); }
-    50% { transform: translate(-40px, 60px) scale(0.95); }
-    75% { transform: translate(40px, -60px) scale(1.02); }
-  }
-
-  @keyframes vitra-float-reverse {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(-50px, 30px) scale(0.95); }
-    50% { transform: translate(50px, -50px) scale(1.05); }
-    75% { transform: translate(-30px, 40px) scale(0.98); }
-  }
-
-  .vitra-glow-orb {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(40px);
-    opacity: 0.12;
-    will-change: transform;
-  }
-
-  /* Paused by Vitra.motionGuard when offscreen — infinite transform+filter
-     loops keep compositing every frame otherwise, even out of view. */
-  .vitra-glow-orb.vitra-motion-paused {
-    animation-play-state: paused;
-  }
-
-  .vitra-glow-orb-1 {
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, hsl(var(--vitra-color-accent-h) 100% 70%) 0%, transparent 70%);
-    top: -10%;
-    right: -5%;
-    animation: vitra-float 22s steps(55) infinite;
-  }
-
-  .vitra-glow-orb-2 {
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, hsl(calc(var(--vitra-color-accent-h) + 60) 100% 60%) 0%, transparent 70%);
-    bottom: -5%;
-    left: -5%;
-    animation: vitra-float-reverse 18s steps(45) infinite;
-  }
-
-  .vitra-glow-orb-3 {
-    width: 250px;
-    height: 250px;
-    background: radial-gradient(circle, hsl(calc(var(--vitra-color-accent-h) - 30) 100% 60%) 0%, transparent 70%);
-    top: 40%;
-    left: 50%;
-    animation: vitra-float 24s steps(60) infinite;
-    opacity: 0.08;
-  }
-
-  /* --- Animated Gradient Text --- */
-  @keyframes vitra-text-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
+  /* Static on purpose: background-clip: text can only move by
+     repainting the glyphs on every frame, so the 1.x shimmer cost a
+     main-thread paint for as long as the heading was on screen. */
   .vitra-gradient-text {
     background: linear-gradient(
-      135deg,
+      120deg,
       hsl(var(--vitra-color-accent-h) 85% var(--vitra-gradient-text-l)),
-      hsl(calc(var(--vitra-color-accent-h) + 40) 85% calc(var(--vitra-gradient-text-l) - 5%)),
-      hsl(calc(var(--vitra-color-accent-h) - 20) 85% var(--vitra-gradient-text-l)),
-      hsl(var(--vitra-color-accent-h) 85% var(--vitra-gradient-text-l))
+      hsl(calc(var(--vitra-color-accent-h) + 40) 85% calc(var(--vitra-gradient-text-l) - 5%))
     );
-    background-size: 300% 300%;
     background-clip: text;
     color: transparent;
-    animation: vitra-text-shift 6s ease-in-out infinite;
-  }
-
-  /* background-clip: text can only be animated by repainting the glyphs,
-     so this one cannot move to the compositor - Vitra.motionGuard pauses
-     it while the heading is offscreen so the cost is only paid when the
-     shimmer is actually visible. */
-  .vitra-gradient-text.vitra-motion-paused {
-    animation-play-state: paused;
   }
 
   /* Light theme: darken gradient text for contrast on light bg */
@@ -455,7 +289,6 @@
     translate: -50% -50%;
     z-index: -2;
     background: conic-gradient(
-      from var(--vitra-border-glow-angle, 0deg),
       hsl(var(--vitra-color-accent-h) 100% 70%),
       hsl(calc(var(--vitra-color-accent-h) + 60) 100% 60%),
       hsl(calc(var(--vitra-color-accent-h) - 30) 100% 65%),
@@ -478,17 +311,6 @@
     border-radius: inherit;
     background: var(--vitra-color-bg);
     z-index: -1;
-  }
-
-  /* --- Cinematic Hero (spotlight + gradient combo) --- */
-  .vitra-hero-spotlight {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .vitra-hero-spotlight .vitra-gradient-bg {
-    position: absolute;
-    z-index: 0;
   }
 
   /* ============================================
@@ -519,29 +341,6 @@
   }
 
   /* ============================================
-     PAGE ENTER ANIMATION
-     Fade + scale up on page load — instant premium feel
-     Add .vitra-page-enter to <body> or page wrapper
-     ============================================ */
-
-  @keyframes vitra-page-enter {
-    from {
-      opacity: 0;
-      transform: scale(0.98);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .vitra-page-enter {
-    animation: vitra-page-enter 0.8s var(--vitra-ease-luxury) both;
-    will-change: transform, opacity;
-  }
-
-  /* ============================================
      STAGGER SYSTEM
      Cascading delay for child elements.
      Usage: parent gets .vitra-stagger, children get .vitra-stagger-item
@@ -558,35 +357,6 @@
   .vitra-stagger > .vitra-stagger-item:nth-child(8) { animation-delay: 560ms; }
   .vitra-stagger > .vitra-stagger-item:nth-child(9) { animation-delay: 640ms; }
   .vitra-stagger > .vitra-stagger-item:nth-child(10) { animation-delay: 720ms; }
-
-  /* ============================================
-     3D TILT CARD
-     Perspective-based 3D tilt on hover.
-     Pairs with .vitra-card or any block element.
-     ============================================ */
-
-  .vitra-tilt-card {
-    /* perspective() lives in the transform itself: the `perspective`
-       property only affects children, so the card's own tilt rendered
-       as a flat squash. */
-    transform: perspective(1000px);
-    transform-style: preserve-3d;
-    transition: transform var(--vitra-duration-normal) var(--vitra-ease-luxury);
-  }
-
-  @media (hover: hover) {
-    .vitra-tilt-card:hover {
-      transform: perspective(1000px) rotateX(4deg) rotateY(-4deg);
-    }
-  }
-
-  .vitra-tilt-card:focus-visible {
-    transform: perspective(1000px) rotateX(4deg) rotateY(-4deg);
-  }
-
-  .vitra-tilt-card:active {
-    transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) scale(0.98);
-  }
 
   /* ============================================
      AURORA BACKGROUND
@@ -730,18 +500,6 @@
       background-clip: unset !important;
     }
 
-    .vitra-gradient-bg {
-      background: var(--vitra-color-bg) !important;
-    }
-
-    .vitra-gradient-bg::before {
-      display: none !important;
-    }
-
-    .vitra-glow-orb {
-      display: none !important;
-    }
-
     .vitra-border-glow::before {
       animation: none !important;
     }
@@ -792,10 +550,6 @@
     }
 
     /* Cinematic animations */
-    .vitra-tilt-card:hover {
-      transform: none !important;
-    }
-
     .vitra-aurora-bg::before,
     .vitra-aurora-bg::after,
     .vitra-aurora-layer {
@@ -803,7 +557,6 @@
       opacity: 0.05 !important;
     }
 
-    .vitra-page-enter,
     .vitra-text-reveal {
       animation: none !important;
       opacity: 1 !important;

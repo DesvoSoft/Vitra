@@ -61,7 +61,6 @@
     --vitra-color-info-surface:    hsl(217deg 91% 60% / 10%);
     --vitra-color-info-border:     hsl(217deg 91% 60% / 30%);
     --vitra-color-info-text:       hsl(217deg 91% 70%);
-    --vitra-border-glow-angle: 0deg;
 
     /* Background & Surface (Default Dark) */
     --vitra-color-bg: hsl(var(--vitra-color-accent-h) 15% 4%);
@@ -117,10 +116,38 @@
     --vitra-shadow-glow: 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%);
     --vitra-shadow-glow-strong: 0 0 40px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 50%);
 
+    /* --- Light ---
+       One light falls on every component, from above: the scene's own
+       (moonlight tinted by the theme hue in the dark themes, plain
+       daylight in the light ones). Raised things - buttons, cards,
+       menus, the thumb of a switch - catch it on their top edge and
+       fade down their face; recessed things - inputs, tracks - are
+       shaded under their top lip instead. A theme tunes the three
+       inputs; components only read the three results. */
+    --vitra-light: hsl(var(--vitra-color-accent-h) 60% 92%);
+    --vitra-light-edge-a: 16%;
+    --vitra-light-face-a: 6%;
+    --vitra-light-edge: color-mix(in srgb, var(--vitra-light) var(--vitra-light-edge-a), transparent);
+    --vitra-light-face: linear-gradient(to bottom, color-mix(in srgb, var(--vitra-light) var(--vitra-light-face-a), transparent), transparent 70%);
+    --vitra-shade: hsl(var(--vitra-color-accent-h) 30% 2% / 45%);
+
+    /* The face of an accent-filled key (a button). Its gradient always
+       moves the fill AWAY from the label colour, so it can only add
+       contrast: dark themes print dark ink on the accent, so the top
+       is lit; light themes print white, so the foot is shaded and
+       --vitra-key-shift is negative. */
+    --vitra-key-face: linear-gradient(to bottom, hsl(0deg 0% 100% / 18%), transparent 60%);
+    --vitra-key-shift: 12%;
+
     /* --- Typography (Premium Stack) --- */
-    --vitra-font-family: 'Inter', -apple-system, blinkmacsystemfont, sans-serif;
-    --vitra-font-heading: 'Outfit', sans-serif;
-    --vitra-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    /* Inter, Outfit and JetBrains Mono are opt-in: Vitra never requests
+       a font. Each stack therefore ends in the platform's own UI face,
+       so a page that loads none of them still gets Segoe UI / San
+       Francisco / Roboto rather than Arial. */
+    --vitra-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', sans-serif;
+    --vitra-font-heading: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', sans-serif;
+    --vitra-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', consolas, monospace;
     --vitra-font-size-xs: 0.75rem;   /* 12px */
     --vitra-font-size-sm: 0.875rem;  /* 14px */
     --vitra-font-size-base: 1rem;    /* 16px */
@@ -169,7 +196,6 @@
     /* --- Shader / CSS FX Tokens --- */
     --vitra-progress-ring-value: 0%;
     --vitra-noise-opacity: 0.035;
-    --vitra-shape-morph-duration: 12s;
   }
 
   /* @property registrations for smooth CSS shader animations */
@@ -179,17 +205,6 @@
     initial-value: 0%;
   }
 
-  @property --vitra-border-glow-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-  }
-
-  @property --vitra-noise-opacity {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0.035;
-  }
 
   /* Base body styles using token values */
   body {
@@ -199,61 +214,36 @@
     font-size: var(--vitra-font-size-base);
     line-height: var(--vitra-line-height-normal);
     margin: 0;
+
+    /* A word longer than its line (a URL, a hash) breaks instead of
+       pushing the page sideways */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 200ms var(--vitra-ease-out),
                 color 200ms var(--vitra-ease-out);
   }
 
-  h1 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-bold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.03em;
-    font-size: var(--vitra-h1-size);
-  }
-
-  h2 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-bold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.03em;
-    font-size: var(--vitra-h2-size);
-  }
-
-  h3 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--vitra-font-heading);
     font-weight: var(--vitra-font-weight-semibold);
     line-height: var(--vitra-line-height-tight);
     color: var(--vitra-color-text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    font-size: var(--vitra-h3-size);
+    text-wrap: balance;
   }
 
-  h4 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-semibold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.02em;
-    font-size: var(--vitra-h4-size);
+  h1, h2 {
+    font-weight: var(--vitra-font-weight-bold);
+    letter-spacing: -0.03em;
   }
 
-  h5, h6 {
-    font-family: var(--vitra-font-heading);
-    font-weight: var(--vitra-font-weight-semibold);
-    line-height: var(--vitra-line-height-tight);
-    color: var(--vitra-color-text-primary);
-    margin: 0;
-    letter-spacing: -0.01em;
-  }
-
+  h5, h6 { letter-spacing: -0.01em; }
+  h1 { font-size: var(--vitra-h1-size); }
+  h2 { font-size: var(--vitra-h2-size); }
+  h3 { font-size: var(--vitra-h3-size); }
+  h4 { font-size: var(--vitra-h4-size); }
   h5 { font-size: var(--vitra-h5-size); }
   h6 { font-size: var(--vitra-h6-size); }
 

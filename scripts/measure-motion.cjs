@@ -46,7 +46,7 @@ const { chromium, firefox } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'scratch');
-const SECTIONS = ['empty', 'progress', 'ring', 'noise', 'rotate', 'border-glow', 'spinner', 'scenery'];
+const SECTIONS = ['empty', 'progress', 'ring', 'border-glow', 'spinner', 'scenery'];
 const SHOT_THEMES = ['dark', 'light', 'pastel'];
 const VIEWPORT = { width: 1600, height: 900 };
 const SHOT_TIME = 1234; // ms: currentTime every infinite animation is parked at

@@ -4,6 +4,70 @@ All notable changes to Vitra CSS are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - Unreleased
+
+Vitra gets one look: a light model shared by every surface. In exchange, the effects that repainted every frame or only decorated the page are removed. This is a breaking release.
+
+### Breaking
+
+- **Removed classes**: `.vitra-gradient-bg`, `.vitra-glow-orb` (`-1`, `-2`, `-3`), `.vitra-hero-spotlight`, `.vitra-shape-morph` (`-sm`, `-lg`), `.vitra-gradient-rotate` (`-fast`, `-slow`, `-double`, `.vitra-gradient-rotate-layer`), `.vitra-noise-overlay-animated` (the static `.vitra-noise-overlay` stays), `.vitra-tilt-card`, `.vitra-page-enter`, `.vitra-ripple` and `.vitra-ripple-effect`.
+- **Removed keyframes**: `vitra-mesh-shift`, `vitra-breathe`, `vitra-gradient-shift`, `vitra-text-shift`.
+- **Removed tokens**: `--vitra-border-glow-angle`, `--vitra-shape-morph-duration`, and the `@property` registrations of `--vitra-border-glow-angle` and `--vitra-noise-opacity` (the `--vitra-noise-opacity` token itself stays).
+- **Removed JS**: the `Vitra.ripple` module, the `ripple` named export, the `RippleModule` type and the `"ripple"` `data-config` key. Buttons have their own press feedback in CSS, so nothing replaces it.
+- **`.vitra-gradient-text`** is now a static two-stop gradient. It no longer animates and no longer needs `motionGuard`.
+
+### Migration
+
+| Removed | Use instead |
+|---------|-------------|
+| `.vitra-gradient-bg` | `.vitra-atmosphere` (static), `.vitra-aurora-bg` (if it must move) or the scenery |
+| `.vitra-glow-orb*` | `.vitra-atmosphere` |
+| `.vitra-hero-spotlight` | `.vitra-atmosphere` on the hero itself |
+| `.vitra-shape-morph*` | nothing |
+| `.vitra-gradient-rotate*` | `.vitra-border-glow` (runs on the compositor) |
+| `.vitra-noise-overlay-animated` | `.vitra-noise-overlay` |
+| `.vitra-tilt-card`, `.vitra-page-enter` | nothing (`.vitra-reveal` for entrances) |
+| `.vitra-ripple`, `Vitra.ripple`, `"ripple"` in `data-config` | nothing |
+
+### Added
+
+- **Light model tokens**: `--vitra-light`, `--vitra-light-edge-a` and `--vitra-light-face-a` (inputs a theme tunes), `--vitra-light-edge`, `--vitra-light-face` and `--vitra-shade` (results components read), plus `--vitra-key-face` and `--vitra-key-shift` for accent-filled buttons: the face gradient and the gradient variant always move the fill away from the label colour, so they can only add contrast. The `light` and `pastel` themes set them for a light scheme; a custom light theme should do the same (see `docs/themes.md`).
+- **`.vitra-atmosphere`**: a static ambient backdrop, three radial washes of the accent hue, no animation.
+
+### Changed
+
+- **Buttons** are redesigned: lit face, coloured cast shadow, spring release, fast press. `.vitra-btn:disabled` and `[aria-disabled="true"]` are now styled. `.vitra-btn-gradient` runs from the accent to the hue 25° further round the wheel, lighter or darker by `--vitra-key-shift`.
+- **Cards, modal, drawer, toast, dropdown and glass** catch the light on their top edge. **Inputs, the toggle track, checkbox/radio and the progress track** are shaded as recessed wells. The toggle thumb moves on a spring; checkbox and radio marks pop in.
+- **Badges** are lit like buttons (face gradient, top edge); the four status badges are always lit from the top, because their ink is dark in every theme.
+- **Alerts** catch the light on their top edge, and their status icons are drawn (a mask filled with the status colour) instead of the font glyphs `ℹ ✓ ⚠ ✕`.
+- **Fonts**: the stacks end in the platform UI font (`system-ui`, Segoe UI, Roboto) instead of falling to Arial; headings use `text-wrap: balance`. Fonts remain opt-in (no network request).
+
+### Fixed
+
+- **A long label was cut off at both ends of a button.** `.vitra-btn` had `overflow: hidden` for the ripple that no longer exists; a label wider than the button lost its beginning and its end. The button now wraps (`overflow-wrap: anywhere`, `max-width: 100%`) and clips nothing.
+- **Long words were cut by `.vitra-card` and `.vitra-glass`**, whose rounded clip hid whatever did not fit. Both wrap now.
+- **A long word in plain text pushed the page sideways** (in 1.14.2, 573 px of content in a 360 px viewport from one 60-character word in a paragraph of the kitchen sink): `body` sets `overflow-wrap: break-word`.
+- **Alert text started at a different x in each variant**, because the four icon glyphs have four widths (and a different shape on each platform). The icons share one fixed column.
+- **The alert's dismiss button sat below the first line and made the alert taller.** It is a square target centred on the first line, pulled into the corner; 44 px under `(pointer: coarse)` without changing the alert's height. It also has a focus ring now.
+- **A badge that is only a dot (`.vitra-badge-dot` with no text) drew the dot off centre**: the dot is spaced with `gap`, not a margin.
+- **Disabled inputs and switches looked enabled.** `.vitra-input:disabled` and a disabled `.vitra-toggle`'s label are dimmed, like the disabled checkbox, radio and button.
+
+### Measured
+
+Headless, software-rendered, so relative: 1.14.2 against 2.0 in one session (`scripts/measure-motion.cjs --ab`).
+
+- **At rest**: the button, card, toggle, alert and glass sections produce no paints and no compositor frames in Chromium, as before; Firefox's per-second main-thread tick is within noise of 1.14.2. Progress and scenery are unchanged.
+- **Interactions** (Chromium main thread, median of three runs of 15 interactions): button hover and press 329 → 341 ms, switch 185 → 176 ms, card hover 384 → 456 ms, checkbox 69 → 152 ms. The last two are the longer spring and the mark's entry animation: about 5 ms more per interaction, spread over 0.3 to 0.5 s, with no extra layout.
+
+### Not verified
+
+- **Safari on macOS and iOS.** The suite was run on Playwright's WebKit 27.2 on Windows: 406 of 409 specs pass (2 skipped). The one failure, `auto follows the OS scheme live`, reads the inline scenery's entry fade while `motionGuard` holds it paused offscreen; it gives the same value against 1.14.2.
+- Real-device touch, screen readers, and smoothness on a real window (no ambient loop was added or changed).
+
+### Tests
+
+`scripts/demo-dev.cjs` serves the demo site against the local `dist/`, so a release can be seen on the demo before its tag exists. `tests/browser/details.spec.js` keeps these so: no component cuts its own text in any theme at 1280 and 360 px, no sideways scroll, centred labels, aligned alerts, dimmed disabled controls.
+
 ## [1.14.2] - 2026-11-22
 
 ### Fixed

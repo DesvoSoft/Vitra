@@ -17,6 +17,11 @@
       ============================================ */
 
   /* --- BUTTON BASE --- */
+
+  /* A raised, lit key. The face is graded (--vitra-key-face), the top edge
+     catches the light, and the shadow it casts carries its own colour.
+     Pressing pushes it into the page fast (the cast shadow goes, an inner
+     shade comes in); letting go springs it back. */
   .vitra-btn {
     display: inline-flex;
     align-items: center;
@@ -31,26 +36,66 @@
     border: 1px solid transparent;
     border-radius: var(--vitra-radius-md);
     background-color: var(--vitra-color-accent);
+    background-image: var(--vitra-key-face);
+    background-origin: border-box;
     color: var(--vitra-color-text-inverse);
+    box-shadow:
+      inset 0 1px 0 hsl(0deg 0% 100% / 30%),
+      0 1px 2px hsl(0deg 0% 0% / 30%),
+      0 8px 18px -8px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 60%);
     cursor: pointer;
     user-select: none;
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 color var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                 transform var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
+                box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
+                transform var(--vitra-duration-spring) var(--vitra-ease-spring-soft);
     box-sizing: border-box;
     position: relative;
-    overflow: hidden;
+
+    /* No overflow: hidden (it only existed to clip the 1.x ripple, and
+       it cut a long label off at both ends): a label that cannot fit
+       wraps, inside whatever width the button is given. */
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* --- BUTTON VARIANTS --- */
+
+  /* Solid: the default face with a wider halo, for the one primary action */
+  .vitra-btn-solid {
+    box-shadow:
+      inset 0 1px 0 hsl(0deg 0% 100% / 30%),
+      0 1px 2px hsl(0deg 0% 0% / 30%),
+      0 10px 28px -6px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 70%);
+  }
+
+  /* Gradient: the accent runs into its neighbour on the wheel, lighter
+     or darker by --vitra-key-shift so the label never loses contrast */
+  .vitra-btn-gradient {
+    background-image: linear-gradient(
+      120deg,
+      transparent,
+      hsl(calc(var(--vitra-color-accent-h) + 25) var(--vitra-color-accent-s) calc(var(--vitra-color-accent-l) + var(--vitra-key-shift)))
+    );
+  }
+
+  /* Ghost and glass are not lit keys: no face gradient, no cast colour */
+  .vitra-btn-ghost {
+    background-color: transparent;
+    background-image: none;
+    border-color: var(--vitra-color-accent);
+    color: var(--vitra-color-accent);
+    box-shadow: none;
+  }
 
   .vitra-btn-glass {
     background: var(--vitra-glass-bg-fallback);
     border-color: var(--vitra-color-border);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-subtle);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-subtle);
   }
 
   @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
@@ -59,66 +104,48 @@
     }
   }
 
-  .vitra-btn-glass::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(to bottom, hsl(0deg 0% 100% / 15%), transparent);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .vitra-btn-ghost {
-    background-color: transparent;
-    border-color: var(--vitra-color-accent);
-    color: var(--vitra-color-accent);
-  }
-
-  .vitra-btn-ghost:hover {
-    background-color: hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 10%);
-  }
-
-  .vitra-btn-solid {
-    background-color: var(--vitra-color-accent);
-    color: var(--vitra-color-text-inverse);
-    box-shadow: 0 4px 14px 0 hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 39%);
-  }
-
-  .vitra-btn-gradient {
-    background: linear-gradient(135deg, var(--vitra-color-accent), var(--vitra-color-accent-hover));
-    color: var(--vitra-color-text-inverse);
-  }
-
   /* --- BUTTON STATES --- */
 
   /* hover: hover keeps the lift from sticking after a tap on touch screens */
   @media (hover: hover) {
     .vitra-btn:hover:not(:disabled) {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: var(--vitra-shadow-elevated);
+      transform: translateY(-1px);
+      background-color: var(--vitra-color-accent-hover);
+    }
+
+    .vitra-btn-ghost:hover:not(:disabled) {
+      background-color: hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 12%);
+    }
+
+    .vitra-btn-glass:hover:not(:disabled) {
+      background-color: var(--vitra-color-surface-hover);
+      border-color: var(--vitra-color-border-hover);
     }
   }
 
-  .vitra-btn-glass:hover:not(:disabled) {
-    background-color: var(--vitra-color-surface-hover);
-    border-color: var(--vitra-color-border-hover);
-  }
-
-  .vitra-btn-solid:hover:not(:disabled) {
-    background-color: var(--vitra-color-accent-hover);
-    box-shadow: 0 6px 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
-  }
-
   .vitra-btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 2px 5px hsl(0deg 0% 0% / 28%);
+    transition-duration: 90ms;
+    transition-timing-function: var(--vitra-ease-out);
+  }
+
+  .vitra-btn-ghost:active:not(:disabled) {
+    box-shadow: none;
   }
 
   .vitra-btn:focus-visible {
     outline: 2px solid var(--vitra-color-accent);
     outline-offset: 2px;
+  }
+
+  /* Unlit and flat: nothing to press */
+  .vitra-btn:disabled,
+  .vitra-btn[aria-disabled="true"] {
+    background-image: none;
+    box-shadow: none;
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* --- BUTTON SIZE VARIANTS --- */
@@ -166,14 +193,16 @@
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-lg);
     background-color: var(--vitra-color-surface);
+    background-image: var(--vitra-light-face);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-medium);
-    transition: transform var(--vitra-duration-normal) var(--vitra-ease-luxury),
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-medium);
+    transition: transform var(--vitra-duration-spring) var(--vitra-ease-spring-soft),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury);
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   /* --- CARD VARIANTS --- */
@@ -204,8 +233,11 @@
 
   @media (hover: hover) {
     .vitra-card-hover:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--vitra-shadow-elevated), 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 10%);
+      transform: translateY(-4px);
+      box-shadow:
+        inset 0 1px 0 var(--vitra-light-edge),
+        var(--vitra-shadow-elevated),
+        0 18px 40px -18px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
       border-color: var(--vitra-color-border-hover);
     }
   }
@@ -325,6 +357,9 @@
     border: 1px solid var(--vitra-color-border-control);
     border-radius: var(--vitra-radius-md);
     background-color: var(--vitra-color-surface);
+
+    /* A well, not a key: shaded under its top lip */
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
     transition: border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 background-color var(--vitra-duration-normal) var(--vitra-ease-luxury);
@@ -332,11 +367,18 @@
     outline: none;
   }
 
-  /* Focus state - glowing border */
+  /* Focus: the ring lands on the field, the well stays */
   .vitra-input:focus {
     border-color: var(--vitra-color-accent);
-    box-shadow: 0 0 0 4px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 15%);
+    box-shadow:
+      inset 0 2px 3px -1px var(--vitra-shade),
+      0 0 0 3px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 25%);
     background-color: var(--vitra-color-surface-hover);
+  }
+
+  .vitra-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* Glass input variant - solid fallback when backdrop-filter
@@ -434,8 +476,12 @@
     background-position: 3px 50%;
     border: 1px solid var(--vitra-color-border-control);
     border-radius: var(--vitra-radius-full);
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
+
+    /* The thumb is thrown across and settles (a spring); colours just fade */
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
-                background-position var(--vitra-duration-normal) var(--vitra-ease-luxury),
+                background-position var(--vitra-duration-spring) var(--vitra-ease-spring),
+                background-size var(--vitra-duration-fast) var(--vitra-ease-out),
                 border-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 box-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
     position: relative;
@@ -445,12 +491,28 @@
     background-color: var(--vitra-color-accent);
     background-image: radial-gradient(circle closest-side, var(--vitra-color-text-inverse) 88%, transparent 96%);
     background-position: 23px 50%;
-    box-shadow: 0 0 10px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%);
+    box-shadow:
+      inset 0 2px 3px -1px var(--vitra-shade),
+      0 0 12px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 35%);
+  }
+
+  /* Held down, the thumb squashes towards the side it is about to leave for */
+  .vitra-toggle-label:active::before {
+    background-size: 23px 18px;
+  }
+
+  .vitra-toggle:checked + .vitra-toggle-label:active::before {
+    background-position: 18px 50%;
   }
 
   .vitra-toggle:focus-visible + .vitra-toggle-label::before {
     outline: 2px solid var(--vitra-color-accent);
     outline-offset: 2px;
+  }
+
+  .vitra-toggle:disabled + .vitra-toggle-label {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* --- RADIO BUTTON / CHECKBOX --- */
@@ -480,7 +542,23 @@
     cursor: pointer;
     background-color: var(--vitra-color-surface);
     border: 1px solid var(--vitra-color-border-control);
+    box-shadow: inset 0 2px 3px -1px var(--vitra-shade);
     box-sizing: border-box;
+    transition: background-color var(--vitra-duration-fast) var(--vitra-ease-out),
+                border-color var(--vitra-duration-fast) var(--vitra-ease-out);
+  }
+
+  /* The mark lands with a small overshoot instead of blinking on */
+  @keyframes vitra-mark-in {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  .vitra-radio input[type="radio"]:checked::before,
+  .vitra-checkbox input[type="checkbox"]:checked::before {
+    animation: vitra-mark-in var(--vitra-duration-normal) var(--vitra-ease-spring) both;
   }
 
   .vitra-radio input[type="radio"] {
@@ -743,7 +821,7 @@
     /* Styling */
     background-color: var(--vitra-color-bg);
     border-left: 1px solid var(--vitra-color-border);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
 
     /* Layout */
     display: flex;
@@ -994,7 +1072,7 @@
   [data-theme="pastel"] .vitra-modal-content {
     background: var(--vitra-glass-bg-menu);
     border-color: var(--vitra-color-border);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
   }
 
   .vitra-modal-overlay[open] .vitra-modal-content,
@@ -1178,10 +1256,14 @@
     font-weight: var(--vitra-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    gap: var(--vitra-space-1);
     border-radius: var(--vitra-radius-full);
     max-width: 100%;
     overflow-wrap: anywhere;
     background-color: var(--vitra-color-accent);
+    background-image: var(--vitra-key-face);
+    background-origin: border-box;
+    box-shadow: inset 0 1px 0 hsl(0deg 0% 100% / 28%);
     color: var(--vitra-color-text-inverse);
     transition: background-color var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 color var(--vitra-duration-normal) var(--vitra-ease-luxury),
@@ -1194,6 +1276,7 @@
     background: var(--vitra-glass-bg-fallback);
     border: 1px solid var(--vitra-color-border);
     color: var(--vitra-color-text-primary);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge);
   }
 
   @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
@@ -1226,6 +1309,16 @@
 
   /* --- BADGE COLOR VARIANTS --- */
 
+  /* The four status fills carry the same dark ink in every theme, so
+     their face is always lit from the top (never the shaded foot that
+     light themes give --vitra-key-face) */
+  .vitra-badge-success,
+  .vitra-badge-warning,
+  .vitra-badge-error,
+  .vitra-badge-info {
+    background-image: linear-gradient(to bottom, hsl(0deg 0% 100% / 18%), transparent 60%);
+  }
+
   /* Success badge */
   .vitra-badge-success {
     background-color: var(--vitra-color-success);
@@ -1253,6 +1346,8 @@
   /* Ghost badge (outline style) */
   .vitra-badge-ghost {
     background-color: transparent;
+    background-image: none;
+    box-shadow: none;
     color: var(--vitra-color-accent);
     border: 1px solid var(--vitra-color-accent);
   }
@@ -1265,9 +1360,9 @@
     display: inline-block;
     width: 6px;
     height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: currentcolor;
-    margin-inline-end: var(--vitra-space-1);
   }
 
   /* --- AVATAR BASE --- */
@@ -1708,6 +1803,7 @@
     /* Track styling */
     height: 8px;
     background-color: var(--vitra-color-surface);
+    box-shadow: inset 0 1px 2px var(--vitra-shade);
     border-radius: var(--vitra-radius-full);
 
     /* Overflow hidden for rounded corners */
@@ -1724,8 +1820,9 @@
     /* Height matches container */
     height: 100%;
 
-    /* Fill color */
+    /* Fill color, lit along its top like every raised surface */
     background-color: var(--vitra-color-accent);
+    background-image: linear-gradient(to bottom, hsl(0deg 0% 100% / 28%), transparent 65%);
 
     /* Rounded corners */
     border-radius: var(--vitra-radius-full);
@@ -1927,7 +2024,7 @@
     border-radius: var(--vitra-radius-md);
     padding: var(--vitra-space-3) var(--vitra-space-4);
     color: var(--vitra-color-text-primary);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
     display: flex;
     align-items: center;
     gap: var(--vitra-space-3);
@@ -2026,7 +2123,7 @@
     background: var(--vitra-glass-bg-fallback);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
-    box-shadow: var(--vitra-shadow-elevated);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
     padding: var(--vitra-space-2) 0;
     opacity: 0;
     transform: translateY(-10px);
@@ -2342,11 +2439,38 @@
     border-radius: var(--vitra-radius-md);
     border: 1px solid var(--vitra-color-border);
     background: var(--vitra-color-surface);
+    box-shadow: inset 0 1px 0 var(--vitra-light-edge);
     color: var(--vitra-color-text-primary);
     font-size: var(--vitra-font-size-sm);
     line-height: var(--vitra-line-height-normal);
     overflow-wrap: anywhere;
     position: relative;
+  }
+
+  /* Status icons: drawn (a mask filled with the status colour), not font
+     glyphs - those differed in width and style from one platform to the
+     next, so each variant started its text at a different x. The box is
+     as tall as a line of the alert's text, which centres the icon on the
+     first line however many lines follow. */
+  .vitra-alert-success::before,
+  .vitra-alert-warning::before,
+  .vitra-alert-error::before,
+  .vitra-alert-info::before {
+    content: '';
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: calc(var(--vitra-font-size-sm) * var(--vitra-line-height-normal));
+    mask: center / 1.25rem no-repeat;
+  }
+
+  /* Forced colours repaint backgrounds: keep the icon visible */
+  @media (forced-colors: active) {
+    .vitra-alert-success::before,
+    .vitra-alert-warning::before,
+    .vitra-alert-error::before,
+    .vitra-alert-info::before {
+      forced-color-adjust: none;
+    }
   }
 
   /* Alert variants */
@@ -2357,10 +2481,8 @@
   }
 
   .vitra-alert-success::before {
-    content: '✓';
-    color: var(--vitra-color-success);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-success);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-warning {
@@ -2370,10 +2492,8 @@
   }
 
   .vitra-alert-warning::before {
-    content: '⚠';
-    color: var(--vitra-color-warning);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-warning);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19zM12 10v4M12 17h.01'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-error {
@@ -2383,10 +2503,8 @@
   }
 
   .vitra-alert-error::before {
-    content: '✕';
-    color: var(--vitra-color-error);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-error);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
   }
 
   .vitra-alert-info {
@@ -2396,10 +2514,8 @@
   }
 
   .vitra-alert-info::before {
-    content: 'ℹ';
-    color: var(--vitra-color-info);
-    font-weight: var(--vitra-font-weight-bold);
-    flex-shrink: 0;
+    background-color: var(--vitra-color-info);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
   }
 
   /* Alert glass variant - solid fallback when backdrop-filter
@@ -2419,12 +2535,27 @@
 
   /* Alert dismiss button */
   .vitra-alert-dismiss {
-    margin-inline-start: auto;
+    --vitra-alert-dismiss-size: 1.75rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--vitra-alert-dismiss-size);
+    height: var(--vitra-alert-dismiss-size);
+
+    /* Centred on the first line of text (not pushed below it by its own
+       padding, which also made the whole alert taller), and pulled half
+       a step into the corner */
+    margin-block: calc((var(--vitra-font-size-sm) * var(--vitra-line-height-normal) - var(--vitra-alert-dismiss-size)) / 2);
+    margin-inline: auto calc(var(--vitra-space-2) * -1);
+    padding: 0;
     background: none;
     border: none;
     cursor: pointer;
     color: var(--vitra-color-text-secondary);
-    padding: var(--vitra-space-1);
+    font: inherit;
+    font-size: var(--vitra-font-size-lg);
+    line-height: 1;
     border-radius: var(--vitra-radius-sm);
     flex-shrink: 0;
     transition: color var(--vitra-duration-fast) var(--vitra-ease-default),
@@ -2436,10 +2567,14 @@
     background-color: var(--vitra-color-surface-hover);
   }
 
+  .vitra-alert-dismiss:focus-visible {
+    outline: 2px solid var(--vitra-color-accent);
+    outline-offset: 2px;
+  }
+
   @media (pointer: coarse) {
     .vitra-alert-dismiss {
-      min-width: 44px;
-      min-height: 44px;
+      --vitra-alert-dismiss-size: 44px;
     }
   }
 

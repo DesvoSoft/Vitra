@@ -22,7 +22,6 @@ test.describe('compositor-only loops', () => {
     { only: 'progress', sel: '#ks-progress-animated', name: 'striped progress bar' },
     { only: 'ring', sel: '#ks-ring', name: 'indeterminate progress ring' },
     { only: 'spinner', sel: '.vitra-spinner', name: 'spinner' },
-    { only: 'noise', sel: '#ks-noise', name: 'animated noise overlay' },
   ];
   for (const { only, sel, name } of CASES) {
     test(`[C15] ${name} animates only transform or opacity`, async ({ page }) => {
@@ -36,15 +35,6 @@ test.describe('compositor-only loops', () => {
     });
   }
 
-  test('[C14] animated noise: the blended overlay holds no painted background', async ({ page }) => {
-    await openOnly(page, 'noise');
-    const r = await page.evaluate(() => {
-      const el = document.querySelector('#ks-noise');
-      return { self: getComputedStyle(el).backgroundImage, grain: getComputedStyle(el, '::before').backgroundImage };
-    });
-    expect(r.self).toBe('none');
-    expect(r.grain).toContain('feTurbulence');
-  });
 });
 
 // ------------------------------------------------- progress stripes layer ---
@@ -98,7 +88,8 @@ test.describe('border glow', () => {
       const png = (await host.screenshot()).toString('base64');
       const res = await page.evaluate(async (b64) => {
         const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
-        const c = new OffscreenCanvas(bmp.width, bmp.height);
+        // A DOM canvas, not OffscreenCanvas: Playwright's WebKit build has none.
+        const c = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
         const g = c.getContext('2d');
         g.drawImage(bmp, 0, 0);
         const { width: w, height: h } = bmp;
@@ -107,9 +98,11 @@ test.describe('border glow', () => {
         const dist = (p) => p.reduce((s, v, i) => s + Math.abs(v - inner[i]), 0);
         // Inside the 2px band, just past the 12px corner radius; one pixel in
         // from the edge, as the host may sit at a fractional offset.
+        // The screenshot is in device pixels: scale the CSS-pixel offsets.
+        const k = devicePixelRatio;
         const points = {
-          'top-left': [16, 1], 'top-right': [w - 17, 1], 'bottom-left': [16, h - 2], 'bottom-right': [w - 17, h - 2],
-          'left': [1, h >> 1], 'right': [w - 2, h >> 1],
+          'top-left': [16 * k, k], 'top-right': [w - 17 * k, k], 'bottom-left': [16 * k, h - 2 * k], 'bottom-right': [w - 17 * k, h - 2 * k],
+          'left': [k, h >> 1], 'right': [w - 2 * k, h >> 1],
         };
         return Object.fromEntries(Object.entries(points).map(([k, [x, y]]) => [k, dist(px(x, y))]));
       }, png);
@@ -128,8 +121,6 @@ test.describe('motionGuard offscreen pause', () => {
     { only: 'skeleton', sel: '[data-component="skeleton"] [data-state="pulse"]', name: 'skeleton pulse' },
     { only: 'progress', sel: '#ks-progress-animated', name: 'striped progress bar' },
     { only: 'ring', sel: '#ks-ring', name: 'indeterminate progress ring' },
-    { only: 'noise', sel: '#ks-noise', name: 'animated noise overlay', unfix: true },
-    { only: 'rotate', sel: '#ks-rotate-double', name: 'double gradient rotate (layer included)' },
     { only: 'particles', sel: '#ks-particles', name: 'particles', spawn: true },
   ];
   for (const { only, sel, name, unfix, spawn } of CASES) {
@@ -161,7 +152,7 @@ test.describe('motionGuard offscreen pause', () => {
 // ---------------------------------------------------------- reduced motion ---
 
 test.describe('motion fixtures under reduced motion', () => {
-  for (const only of ['progress', 'progress-label', 'ring', 'noise', 'rotate', 'border-glow', 'spinner', 'skeleton', 'particles']) {
+  for (const only of ['progress', 'progress-label', 'ring', 'border-glow', 'spinner', 'skeleton', 'particles']) {
     test(`[contract] reduced motion: zero running animations in ${only}`, async ({ page }) => {
       await openOnly(page, only, { reducedMotion: true });
       if (only === 'particles') await page.evaluate(() => window.Vitra.particles.spawn(5, { container: '#ks-particles' }));

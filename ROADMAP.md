@@ -1,7 +1,7 @@
 # Vitra CSS Framework — Roadmap
 
-**Current version:** v1.14.2  
-**Last updated:** 2026-11-17
+**Current version:** v2.0.0 (unreleased)  
+**Last updated:** 2026-11-27
 
 ---
 
@@ -130,7 +130,6 @@ All 29 audit findings are now closed. (Note: findings 12's dead-token removal �
 | # | Priority | Area | Issue |
 |---|----------|------|-------|
 | R7 | Low | `src/vitra.js` | `theme` module is a plain object literal, not a closure — its `_transition`/`_persist`/`_canTransition`/`_reveal`/`_getSystemTheme` "private" members (`_transition` and `_persist` are new in 1.14) leak as real enumerable own-properties on `Vitra.theme`, unlike every other module's closure-scoped-private pattern (`_watchSystemTheme` and `_isLocalStorageAvailable` were removed in 1.14) |
-| G1 | Medium | `src/08-shaders.css` | `.vitra-gradient-rotate` animates a registered custom property and repaints every frame while on screen (paused offscreen since 1.14); rotating it with `transform`, as `.vitra-border-glow` now does, is the follow-up |
 | D1 | Medium | demo | Heavy particle/cinematic sections not paused off-screen — can drop frames on mobile |
 | D2 | Low | demo | `demo.js` parses CSS custom props with string replace — breaks on nested vars |
 
@@ -177,7 +176,24 @@ A rigor release: every component checked against one contract (themes, keyboard,
 
 ---
 
-## v2.0 — Future
+## v2.0 — Identity (unreleased)
+
+A release that gives Vitra one look (a single light model) and removes the effects that repainted every frame or only decorated the page. Breaking: removed classes, tokens and the `ripple` module; see the migration table in `CHANGELOG.md`.
+
+**Removed:**
+- `.vitra-gradient-bg`, `.vitra-glow-orb*`, `.vitra-hero-spotlight`, `.vitra-shape-morph*`, `.vitra-gradient-rotate*`, `.vitra-noise-overlay-animated`, `.vitra-tilt-card`, `.vitra-page-enter`, `.vitra-ripple`, plus the unused keyframes `vitra-breathe`, `vitra-gradient-shift`, `vitra-text-shift` and the tokens `--vitra-border-glow-angle`, `--vitra-shape-morph-duration` (this closes G1)
+- `Vitra.ripple`, the `ripple` named export, the `RippleModule` type and the `"ripple"` data-config key; buttons have their own press feedback in CSS
+- `.vitra-gradient-text` is now a static two-stop gradient
+
+**Added:**
+- Light model tokens (`--vitra-light`, `--vitra-light-edge-a`, `--vitra-light-face-a`, `--vitra-shade`, `--vitra-key-face`, `--vitra-key-shift`, and the derived `--vitra-light-edge`, `--vitra-light-face`)
+- `.vitra-atmosphere`: static, zero-animation ambient backdrop
+- Redesigned buttons (lit face, coloured cast shadow, spring release, fast press; styled `:disabled` / `[aria-disabled="true"]`); cards, modal, drawer, toast, dropdown and glass catch the light on their top edge; inputs, toggle track, checkbox/radio and progress track are shaded wells; toggle thumb on a spring; checkbox/radio marks pop in
+- Font stacks end in the platform UI font; headings use `text-wrap: balance`
+
+---
+
+## Future
 
 - TypeScript type definitions (`vitra.d.ts`)
 - CSS Layers exposed for consumer override documentation

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Auto-init behavior: on pages WITHOUT a [data-config] element, the default
-// modules (dropdown, ripple, tooltip, spotlight) must still initialize.
+// modules (dropdown, tooltip, spotlight) must still initialize.
 // data-config is an opt-out mechanism, not an opt-in requirement.
 // Regression guard for the v1.10.0 gating change.
 
