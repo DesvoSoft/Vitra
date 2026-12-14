@@ -55,6 +55,10 @@
     animation-play-state: paused;
   }
 
+  .vitra-motion-paused > .vitra-particle {
+    will-change: auto;
+  }
+
   /* --- PARTICLE ANIMATION --- */
   @keyframes vitra-particle-float {
     0%, 100% {
@@ -224,6 +228,7 @@
     .vitra-particles-emoji {
       /* Disable all animations */
       animation: none !important;
+      will-change: auto;
 
       /* Reduce visual complexity */
       opacity: 0.3;
@@ -475,37 +480,43 @@
     }
   }
 
-  .vitra-scroll-reveal {
-    animation: vitra-scroll-fade-up 1s var(--vitra-ease-luxury) both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+  /* Only hide/animate when scroll-driven timelines exist. Without this
+     guard an old browser ignores animation-timeline, keeps the time-based
+     animation, and plays a one-shot load fade instead of leaving the
+     content plainly visible. */
+  @supports (animation-timeline: view()) {
+    .vitra-scroll-reveal {
+      animation: vitra-scroll-fade-up 1s var(--vitra-ease-luxury) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-left {
-    animation-name: vitra-scroll-fade-left;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+    .vitra-scroll-reveal-left {
+      animation-name: vitra-scroll-fade-left;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-right {
-    animation-name: vitra-scroll-fade-right;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+    .vitra-scroll-reveal-right {
+      animation-name: vitra-scroll-fade-right;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-scale {
-    animation-name: vitra-scroll-scale;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
+    .vitra-scroll-reveal-scale {
+      animation-name: vitra-scroll-scale;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
   }
 
   /* ============================================
@@ -524,6 +535,10 @@
     .vitra-scroll-reveal-scale {
       animation: none !important;
       transition: none !important;
+    }
+
+    .vitra-progress-ring-indeterminate::before {
+      will-change: auto;
     }
 
     .vitra-noise-overlay {

@@ -66,6 +66,11 @@
        1 = default, 0 = layers stay locked to their container. */
     --vitra-scenery-depth: 1;
 
+    /* Floor for the content-host variant (.vitra-scenery-host). Content
+       always grows the host past this floor; the floor only gives short
+       content a hero-sized stage. Set 0 to let content alone size it. */
+    --vitra-scenery-min-height: min(70svh, 36rem);
+
     /* --- SCENERY OPACITY TOKENS (atmospheric perspective) ---
        Dark-scheme defaults: ridges sit on a dark sky, so a
        lighter mist band read as haze without washing out. */
@@ -129,6 +134,50 @@
        scroll-depth offsets below are expressed in. */
     container-type: size;
     view-timeline: --vitra-scenery block;
+  }
+
+  /* Content-host variant: the scene element IS the hero section and holds
+     the copy. The overlay above is sized by its positioned host and clips
+     itself with contain: strict; putting content inside that box made size
+     containment ignore the content's height, so short viewports / 400% zoom
+     clipped the copy unless every page added its own min-height.
+     Here the host stays in flow, sizes to its content (min-height is only
+     a floor, never a ceiling), and keeps layout+paint containment without
+     size containment. The view timeline stays attached, so scroll depth
+     still works; cqh falls back to the small viewport because there is no
+     size container. */
+  .vitra-scenery-inline.vitra-scenery-host {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: flow-root;
+    overflow: clip;
+    contain: layout paint style;
+    container-type: normal;
+    isolation: isolate;
+    min-height: var(--vitra-scenery-min-height);
+  }
+
+  /* Content painted above the landscape: layers keep their own stacking
+     (halo is z-index 1), so direct children that are not layers are lifted
+     above it without touching the scene's internal order. */
+  .vitra-scenery-host > :not(
+    .vitra-scenery-sky,
+    .vitra-scenery-stars,
+    .vitra-scenery-clouds,
+    .vitra-scenery-halo,
+    .vitra-scenery-ridge-far,
+    .vitra-scenery-ridge-mid,
+    .vitra-scenery-ridge-near,
+    .vitra-scenery-grain
+  ) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .vitra-scenery-content {
+    position: relative;
+    z-index: 2;
   }
 
   /* --- SKY LAYER --- */
@@ -287,11 +336,10 @@
     visibility: hidden;
 
     /* The twinkle animation is declared with the visibility rules further
-       down, so a layer hidden by the theme does not animate. It is the ONLY
-       animation on this element's opacity: a second one on the same
-       property - an entrance fade was tried - makes Chromium run both on
-       the main thread: a style recalc on every frame, forever. */
-    will-change: opacity;
+       down, so a layer hidden by the theme does not animate (and does not
+       get will-change either: on light themes the layer is visibility:
+       hidden, and a permanent will-change still reserves a compositor
+       layer for nothing). */
   }
 
   /* Star plane: static. Two mask layers composited with "intersect" -
@@ -411,6 +459,7 @@
   :where(:root:not([data-theme])) .vitra-scenery-stars {
     visibility: visible;
     animation: vitra-scenery-twinkle 8s steps(4) infinite;
+    will-change: opacity;
   }
 
   /* @vitra-auto-mirror dark */
@@ -963,6 +1012,64 @@
     }
   }
 
+  /* --- DRIVEN / STATIC DRIFT ---
+     Vitra.scenery advances the slow drift (clouds, far, mid) from JS at a
+     low cadence (20 Hz by default) and marks the root .vitra-scenery-driven.
+     The continuous CSS drift keyframes are removed for those layers so the
+     compositor only re-uploads their transform when JS writes it, instead of
+     compositing 200%-wide masked layers at every display refresh (240 Hz
+     screens included). Scroll depth stays on the `translate` property and is
+     re-declared below, so it keeps working on inline scenes in both modes.
+     data-vitra-scenery-drift="off" / .vitra-scenery-static is the CSS-only
+     static mode (no JS needed): drift stops, depth and the rest remain. */
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-ridge-mid,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-ridge-mid,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-mid {
+    animation: none;
+  }
+
+  /* Static modes do not move these layers, so they must not reserve
+     compositor layers either. Driven layers keep will-change: transform:
+     JS writes their transform 20 times a second and the promotion keeps
+     that a cheap compositor update rather than an invalidation/repaint. */
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > :is(.vitra-scenery-clouds, .vitra-scenery-ridge-far, .vitra-scenery-ridge-mid),
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > :is(.vitra-scenery-clouds, .vitra-scenery-ridge-far, .vitra-scenery-ridge-mid) {
+    will-change: auto;
+  }
+
+  @supports (animation-timeline: view()) {
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-clouds,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-clouds,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-clouds {
+      animation: vitra-scenery-depth-sky linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+      will-change: transform, translate;
+    }
+
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-ridge-far,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-ridge-far,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-far {
+      animation: vitra-scenery-depth-far linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-ridge-mid,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-ridge-mid,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-mid {
+      animation: vitra-scenery-depth-mid linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+  }
+
   /* --- PAUSE WHEN OFFSCREEN ---
      Vitra.motionGuard toggles this class on .vitra-scenery /
      .vitra-scenery-inline when the IntersectionObserver reports the
@@ -983,34 +1090,45 @@
     animation-play-state: paused;
   }
 
+  /* A paused/offscreen scene keeps its layers only if something promotes
+     them; drop will-change so the compositor can release their textures
+     while the section is out of view, and re-promote on return. */
+  .vitra-scenery.vitra-motion-paused,
+  .vitra-scenery.vitra-motion-paused *,
+  .vitra-scenery.vitra-motion-paused *::before,
+  .vitra-scenery.vitra-motion-paused *::after,
+  .vitra-scenery-inline.vitra-motion-paused,
+  .vitra-scenery-inline.vitra-motion-paused *,
+  .vitra-scenery-inline.vitra-motion-paused *::before,
+  .vitra-scenery-inline.vitra-motion-paused *::after {
+    will-change: auto;
+  }
+
   /* --- ACCESSIBILITY: Reduced Motion --- */
 
   @media (prefers-reduced-motion: reduce) {
     .vitra-scenery,
-    .vitra-scenery-inline {
-      animation: none;
+    .vitra-scenery-inline,
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"],
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"]::before,
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"]::after {
+      animation: none !important;
+      will-change: auto !important;
     }
 
-    /* Selectors carry the container class so they also outrank the
-       scroll-depth rules above (same layer, higher specificity). */
-    :is(.vitra-scenery, .vitra-scenery-inline) > .vitra-scenery-halo,
-    .vitra-scenery-halo::after,
-    .vitra-scenery-grain::before {
-      animation: none;
-    }
-
-    /* No shimmer: the field holds at full brightness */
-    :is(.vitra-scenery, .vitra-scenery-inline) > .vitra-scenery-stars {
-      animation: none;
+    /* Depth (translate) and drift (transform) both stop; the crescent's own
+       rotate transform stays, so only the drifting carriers are reset. */
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"] {
+      translate: none !important;
     }
 
     :is(.vitra-scenery, .vitra-scenery-inline) > :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near, .vitra-scenery-clouds) {
-      animation: none;
-      transform: none;
+      transform: none !important;
     }
 
+    /* No shimmer, no shooting star: the field holds at full brightness. */
     .vitra-scenery-sky::after {
-      animation: none;
+      animation: none !important;
       opacity: 0;
     }
   }

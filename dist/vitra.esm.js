@@ -366,6 +366,11 @@ var reveal = /* @__PURE__ */ (() => {
   let _observer = null;
   let _revealedElements = [];
   const _pendingElements = /* @__PURE__ */ new Set();
+  const _timers = /* @__PURE__ */ new Set();
+  const _clearTimers = () => {
+    _timers.forEach((id) => clearTimeout(id));
+    _timers.clear();
+  };
   const FAST_SCROLL_THRESHOLD = 2.5;
   let _lastScrollY = null;
   let _lastScrollTime = null;
@@ -415,6 +420,7 @@ var reveal = /* @__PURE__ */ (() => {
       _observer.disconnect();
       _observer = null;
     }
+    _clearTimers();
     let elements = [];
     if (scrollReveal) {
       const scrollSelectors = ".vitra-scroll-reveal, .vitra-scroll-reveal-left, .vitra-scroll-reveal-right, .vitra-scroll-reveal-scale";
@@ -440,7 +446,11 @@ var reveal = /* @__PURE__ */ (() => {
       const visible = entries.filter((entry) => entry.isIntersecting);
       const effectiveStagger = _isFastScrolling ? 0 : stagger;
       visible.forEach((entry, batchIndex) => {
-        setTimeout(() => _show(entry.target), batchIndex * effectiveStagger);
+        const id = setTimeout(() => {
+          _timers.delete(id);
+          _show(entry.target);
+        }, batchIndex * effectiveStagger);
+        _timers.add(id);
         _observer.unobserve(entry.target);
         _pendingElements.delete(entry.target);
         _revealedElements.push(entry.target);
@@ -458,6 +468,7 @@ var reveal = /* @__PURE__ */ (() => {
     return _revealedElements.length;
   };
   const reset = () => {
+    _clearTimers();
     _revealedElements.forEach((el) => {
       el.classList.remove(_cls(el));
       _hide(el);
@@ -469,6 +480,7 @@ var reveal = /* @__PURE__ */ (() => {
     _revealedElements = [];
   };
   const destroy = () => {
+    _clearTimers();
     if (_observer) {
       _observer.disconnect();
       _observer = null;
@@ -681,6 +693,7 @@ var tooltip = /* @__PURE__ */ (() => {
   let _active = null;
   let _cur = null;
   let _showTimeout = null;
+  let _fadeTimeout = null;
   let _touch = false;
   const _SEL = "[data-vitra-tooltip]";
   const _offset = 8;
@@ -744,8 +757,8 @@ var tooltip = /* @__PURE__ */ (() => {
       );
       document.body.appendChild(tooltipEl);
       _positionTooltip(targetEl, tooltipEl, position);
-      setTimeout(() => {
-        tooltipEl.style.opacity = "1";
+      _fadeTimeout = setTimeout(() => {
+        if (tooltipEl.isConnected) tooltipEl.style.opacity = "1";
       }, 10);
       _active = tooltipEl;
       tooltipEl._at = _at();
@@ -756,6 +769,7 @@ var tooltip = /* @__PURE__ */ (() => {
   };
   const hide = () => {
     clearTimeout(_showTimeout);
+    clearTimeout(_fadeTimeout);
     _cur = null;
     const el = _active;
     _active = null;
@@ -885,13 +899,16 @@ var toast = /* @__PURE__ */ (() => {
 var dropdown = (() => {
   const _supportsPopover = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype;
   let _initialized = false;
-  const _boundMenus = /* @__PURE__ */ new WeakSet();
+  let _boundMenus = /* @__PURE__ */ new WeakSet();
+  const _popoverListeners = [];
   const _bindPopover = (menu, toggle) => {
     if (_boundMenus.has(menu)) return;
     _boundMenus.add(menu);
-    menu.addEventListener("toggle", (ev) => {
+    const onToggle = (ev) => {
       toggle.setAttribute("aria-expanded", String(ev.newState === "open"));
-    });
+    };
+    menu.addEventListener("toggle", onToggle);
+    _popoverListeners.push([menu, onToggle]);
   };
   const _placePopover = (menu, toggle) => {
     const gap = 8;
@@ -1017,6 +1034,9 @@ var dropdown = (() => {
     _release();
     document.removeEventListener("click", _clickHandler);
     document.removeEventListener("keydown", _keyHandler);
+    _popoverListeners.forEach(([menu, fn]) => menu.removeEventListener("toggle", fn));
+    _popoverListeners.length = 0;
+    _boundMenus = /* @__PURE__ */ new WeakSet();
     _initialized = false;
   };
   return { init, destroy };
@@ -1063,8 +1083,153 @@ var spotlight = /* @__PURE__ */ (() => {
 })();
 var scenery = /* @__PURE__ */ (() => {
   const SELECTOR = ".vitra-scenery, .vitra-scenery-inline";
+  const LAYER_SEL = ':scope > [class^="vitra-scenery-"]';
   const LAYERS = ["sky", "stars", "clouds", "halo", "ridge-far", "ridge-mid", "ridge-near", "grain"];
+  const DRIFT = { clouds: 400, "ridge-far": 480, "ridge-mid": 160 };
+  const DRIFT_NAMES = {
+    clouds: "vitra-scenery-drift-clouds",
+    "ridge-far": "vitra-scenery-drift-far",
+    "ridge-mid": "vitra-scenery-drift-mid"
+  };
+  const AVAILABLE = ["auto", "js", "css", "off"];
   let _mounted = [];
+  const _static = /* @__PURE__ */ new Set();
+  let _opts = { drift: "auto", interval: 50 };
+  const _scenes = /* @__PURE__ */ new Map();
+  let _timer = 0;
+  let _last = 0;
+  let _bound = false;
+  let _portrait = null;
+  let _rafResize = 0;
+  const _driftMode = (el, options = {}) => {
+    const raw = options.drift || el.getAttribute("data-vitra-scenery-drift") || (el.classList.contains("vitra-scenery-static") && !_static.has(el) ? "off" : _opts.drift);
+    return AVAILABLE.includes(raw) ? raw : "auto";
+  };
+  const _layersOf = (el) => Object.keys(DRIFT).map((name) => {
+    const node = el.querySelector(`:scope > .vitra-scenery-${name}`) || el.querySelector(`.vitra-scenery-${name}`);
+    return node ? { name, el: node, base: DRIFT[name] } : null;
+  }).filter(Boolean);
+  const _phaseOffset = (el, name) => {
+    if (!el.getAnimations) return 0;
+    const a = el.getAnimations().find((x) => x.animationName === DRIFT_NAMES[name]);
+    return a && typeof a.currentTime === "number" ? a.currentTime / 1e3 : 0;
+  };
+  const _speedOf = (el) => {
+    const v = parseFloat(getComputedStyle(el).getPropertyValue("--vitra-scenery-speed"));
+    return v > 0 ? v : 1;
+  };
+  const _tick = () => {
+    const now = performance.now();
+    const dt = Math.min((now - _last) / 1e3, 0.1);
+    _last = now;
+    if (document.hidden || _reducedMotion() || document.documentElement.dataset.vitraMotion === "off") return;
+    const portrait = !!(_portrait && _portrait.matches);
+    _scenes.forEach((rec, root) => {
+      if (!root.isConnected) {
+        _unregister(root);
+        return;
+      }
+      if (root.classList.contains("vitra-motion-paused")) return;
+      rec.elapsed += dt;
+      rec.layers.forEach((layer) => {
+        const span = portrait && layer.name !== "clouds" ? 2 : 1;
+        const duration = layer.base * span / rec.speed;
+        const phase = (rec.elapsed + layer.offset) / duration % 1;
+        layer.el.style.transform = `translateX(${(-phase * 50).toFixed(4)}%) skew(0.3deg)`;
+      });
+    });
+    if (!_scenes.size) _stopTimer();
+  };
+  const _startTimer = () => {
+    if (_timer || !_scenes.size || document.hidden) return;
+    _last = performance.now();
+    _timer = setInterval(_tick, _opts.interval);
+  };
+  const _stopTimer = () => {
+    if (_timer) clearInterval(_timer);
+    _timer = 0;
+  };
+  const _onVisibility = () => {
+    if (document.hidden) _stopTimer();
+    else _startTimer();
+  };
+  const _onResize = () => {
+    cancelAnimationFrame(_rafResize);
+    _rafResize = requestAnimationFrame(() => {
+      _scenes.forEach((rec, root) => {
+        rec.speed = _speedOf(root);
+      });
+    });
+  };
+  const _bind = () => {
+    if (_bound) return;
+    _bound = true;
+    document.addEventListener("visibilitychange", _onVisibility);
+    window.addEventListener("resize", _onResize, { passive: true });
+    if (!_portrait && window.matchMedia) _portrait = window.matchMedia("(max-aspect-ratio: 4/5)");
+  };
+  const _unbind = () => {
+    if (!_bound) return;
+    _bound = false;
+    document.removeEventListener("visibilitychange", _onVisibility);
+    window.removeEventListener("resize", _onResize);
+    cancelAnimationFrame(_rafResize);
+  };
+  const _unregister = (el) => {
+    const rec = _scenes.get(el);
+    if (!rec) return;
+    _scenes.delete(el);
+    rec.layers.forEach((layer) => {
+      if (layer.own) layer.el.style.transform = "";
+    });
+    el.classList.remove("vitra-scenery-driven");
+  };
+  const _register = (el, options = {}) => {
+    const mode = _driftMode(el, options);
+    const wasDriven = el.classList.contains("vitra-scenery-driven");
+    _unregister(el);
+    if (mode !== "off") {
+      el.classList.remove("vitra-scenery-static");
+      _static.delete(el);
+    }
+    if (mode === "css") return;
+    if (mode === "off") {
+      el.classList.add("vitra-scenery-static");
+      _static.add(el);
+      return;
+    }
+    const layers = _layersOf(el).map((layer) => ({
+      ...layer,
+      // Capture the running CSS animation's progress before turning it off.
+      offset: wasDriven ? 0 : _phaseOffset(layer.el, layer.name),
+      own: !layer.el.style.transform
+    }));
+    if (!layers.length) return;
+    el.classList.add("vitra-scenery-driven");
+    _scenes.set(el, { layers, elapsed: 0, speed: _speedOf(el) });
+    _bind();
+    _startTimer();
+    _last = performance.now();
+    const portrait = !!(_portrait && _portrait.matches);
+    _scenes.get(el).layers.forEach((layer) => {
+      const span = portrait && layer.name !== "clouds" ? 2 : 1;
+      const duration = layer.base * span / _scenes.get(el).speed;
+      const phase = layer.offset / duration % 1;
+      layer.el.style.transform = `translateX(${(-phase * 50).toFixed(4)}%) skew(0.3deg)`;
+    });
+  };
+  const _attach = (el, options = {}) => {
+    if (el.classList.contains("vitra-scenery-host")) {
+      el.querySelectorAll(LAYER_SEL).forEach((layer) => layer.setAttribute("aria-hidden", "true"));
+    }
+    const moon = options.moon || el.dataset.vitraMoon;
+    if (moon) {
+      const halo = el.querySelector(".vitra-scenery-halo");
+      if (halo) halo.classList.toggle("vitra-scenery-halo-crescent", moon === "crescent");
+    }
+    motionGuard.observe(el);
+    _register(el, options);
+  };
   const mount = (target, options = {}) => {
     const el = _resolve(target, "Scenery");
     if (!el) {
@@ -1074,38 +1239,68 @@ var scenery = /* @__PURE__ */ (() => {
     if (!el.matches(SELECTOR)) {
       el.classList.add(options.inline ? "vitra-scenery-inline" : "vitra-scenery");
     }
-    el.setAttribute("aria-hidden", "true");
-    if (el.children.length === 0) {
+    let host = el.classList.contains("vitra-scenery-host");
+    const hasLayers = !!el.querySelector(LAYER_SEL);
+    const hasContent = [...el.children].some((c) => !c.matches('[class^="vitra-scenery-"]'));
+    if (!hasLayers && hasContent && el.classList.contains("vitra-scenery-inline") && !host) {
+      el.classList.add("vitra-scenery-host");
+      host = true;
+    }
+    if (!host && !hasContent) el.setAttribute("aria-hidden", "true");
+    if (!hasLayers && (host || !hasContent)) {
       LAYERS.forEach((name) => {
         const layer = document.createElement("div");
         layer.className = `vitra-scenery-${name}`;
+        if (host) layer.setAttribute("aria-hidden", "true");
         el.appendChild(layer);
       });
       _mounted.push(el);
+    } else if (host) {
+      el.querySelectorAll(LAYER_SEL).forEach((layer) => layer.setAttribute("aria-hidden", "true"));
     }
-    motionGuard.observe(el);
-    const moon = options.moon || el.dataset.vitraMoon;
-    if (moon) {
-      const halo = el.querySelector(".vitra-scenery-halo");
-      if (halo) halo.classList.toggle("vitra-scenery-halo-crescent", moon === "crescent");
-    }
+    _attach(el, options);
     return el;
   };
-  const init = () => {
+  const init = (options = {}) => {
+    const hasOpts = !!(options && typeof options === "object" && (options.drift !== void 0 || options.interval !== void 0));
+    if (hasOpts) {
+      if (options.drift !== void 0) _opts.drift = AVAILABLE.includes(options.drift) ? options.drift : "auto";
+      if (Number(options.interval) > 0) _opts.interval = Math.max(16, Number(options.interval));
+      if (_scenes.size || document.querySelector(".vitra-scenery-static")) {
+        _stopTimer();
+        document.querySelectorAll(SELECTOR).forEach((el) => _register(el, options));
+      }
+    }
     let count = 0;
     document.querySelectorAll(SELECTOR).forEach((el) => {
-      if (el.children.length === 0) {
-        mount(el);
+      if (!el.querySelector(LAYER_SEL)) {
+        mount(el, options);
         count++;
+      } else if (!_scenes.has(el) && !el.classList.contains("vitra-scenery-static")) {
+        _attach(el, options);
       }
     });
     return count;
   };
   const destroy = () => {
+    _stopTimer();
+    _unbind();
+    _scenes.forEach((rec, el) => {
+      rec.layers.forEach((layer) => {
+        if (layer.own) layer.el.style.transform = "";
+      });
+      el.classList.remove("vitra-scenery-driven");
+      motionGuard.unobserve(el);
+    });
+    _scenes.clear();
+    _static.forEach((el) => el.classList.remove("vitra-scenery-static"));
+    _static.clear();
     _mounted.forEach((el) => {
-      el.querySelectorAll(':scope > [class^="vitra-scenery-"]').forEach((layer) => layer.remove());
+      el.querySelectorAll(LAYER_SEL).forEach((layer) => layer.remove());
+      if (!el.classList.contains("vitra-scenery-host")) el.removeAttribute("aria-hidden");
     });
     _mounted = [];
+    _opts = { drift: "auto", interval: 50 };
   };
   return { init, mount, destroy };
 })();
@@ -1114,39 +1309,85 @@ var motionGuard = /* @__PURE__ */ (() => {
   const PAUSED_CLASS = "vitra-motion-paused";
   let _observer = null;
   let initialized = false;
-  let _seen = /* @__PURE__ */ new WeakSet();
+  let _listening = false;
+  const _observed = /* @__PURE__ */ new Set();
+  const _visible = /* @__PURE__ */ new WeakMap();
+  const _pending = /* @__PURE__ */ new Set();
+  const _apply = (el) => {
+    const on = document.hidden || _visible.get(el) === false;
+    el.classList.toggle(PAUSED_CLASS, on);
+  };
+  const _onVisibility = () => {
+    _observed.forEach((el) => {
+      if (!el.isConnected) {
+        unobserve(el);
+        return;
+      }
+      _apply(el);
+    });
+    if (!document.hidden) _pending.forEach((el) => {
+      if (el.isConnected) observe(el);
+    });
+  };
   const observe = (el) => {
-    if (!_observer || _seen.has(el)) return;
-    _seen.add(el);
+    if (!el || typeof el !== "object" || _observed.has(el)) return;
+    if (!_observer) {
+      _pending.add(el);
+      return;
+    }
+    _observed.add(el);
     _observer.observe(el);
+    if (document.hidden) el.classList.add(PAUSED_CLASS);
+  };
+  const unobserve = (el) => {
+    if (_observer && _observer.unobserve) _observer.unobserve(el);
+    _observed.delete(el);
+    _pending.delete(el);
+    _visible.delete(el);
+    el.classList.remove(PAUSED_CLASS);
+  };
+  const refresh = () => {
+    document.querySelectorAll(SELECTOR).forEach(observe);
   };
   const init = () => {
     if (initialized) return;
-    if (_reducedMotion()) return;
     if (!("IntersectionObserver" in window)) {
       console.warn("[Vitra MotionGuard] IntersectionObserver not supported");
       return;
     }
     _observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        entry.target.classList.toggle(PAUSED_CLASS, !entry.isIntersecting);
+        _visible.set(entry.target, entry.isIntersecting);
+        _apply(entry.target);
       });
     }, { rootMargin: "50px" });
-    document.querySelectorAll(SELECTOR).forEach(observe);
     initialized = true;
+    document.querySelectorAll(SELECTOR).forEach(observe);
+    _pending.forEach((el) => observe(el));
+    _pending.clear();
+    if (!_listening) {
+      document.addEventListener("visibilitychange", _onVisibility);
+      _listening = true;
+    }
   };
   const destroy = () => {
     if (_observer) {
       _observer.disconnect();
       _observer = null;
     }
+    if (_listening) {
+      document.removeEventListener("visibilitychange", _onVisibility);
+      _listening = false;
+    }
+    _observed.forEach((el) => el.classList.remove(PAUSED_CLASS));
     document.querySelectorAll(`.${PAUSED_CLASS}`).forEach((el) => {
       el.classList.remove(PAUSED_CLASS);
     });
-    _seen = /* @__PURE__ */ new WeakSet();
+    _observed.clear();
+    _pending.clear();
     initialized = false;
   };
-  return { init, observe, destroy };
+  return { init, observe, unobserve, refresh, destroy };
 })();
 var _parseDataConfig = () => {
   const el = document.querySelector("[data-config]");
@@ -1162,13 +1403,18 @@ var _parseDataConfig = () => {
   const t = config.theme;
   const p = config.particles;
   const r = config.reveal;
+  const sc = config.scenery;
+  if (config.glass === false || config.glass === "off" || config.glass === "solid") {
+    document.documentElement.dataset.vitraGlass = "off";
+  }
   [
     ["theme", t, () => theme.init(typeof t === "object" ? t : typeof t === "string" ? { default: t } : {})],
     ["particles", p, () => p === true ? particles.init() : typeof p === "object" && particles.spawn(p.count || 10, p)],
     ["reveal", r, () => reveal.init(typeof r === "object" ? r : {})],
+    ["scenery", sc !== false, () => scenery.init(typeof sc === "object" ? sc : {})],
     // Default-on modules, in this order (scenery before the guard, which
     // observes the result); each is skipped when its key is false.
-    ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard }).map(([k, m]) => [k, config[k] !== false, m.init])
+    ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, motionGuard }).map(([k, m]) => [k, config[k] !== false, m.init])
   ].forEach(([k, on, f]) => {
     if (on) try {
       f();

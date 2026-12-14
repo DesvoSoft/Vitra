@@ -14,7 +14,10 @@
   :root {
     /* --- GLASS BLUR TOKENS --- */
 
-    /* Increased blur intensity for premium frosted feel */
+    /* Blur radii for the surfaces that do blur. (An audit showed the
+       fixed per-filter compositing cost dominates the kernel radius, so
+       the defaults stay as shipped; what changed in 2.0 is which
+       surfaces ask for a blur at all - see 06-components.css.) */
     --vitra-blur-sm: 12px;
     --vitra-blur-md: 24px;
     --vitra-blur-lg: 48px;
@@ -22,7 +25,17 @@
 
     /* --- GLASS BACKGROUND TOKENS --- */
     --vitra-glass-bg: hsl(0deg 0% 100% / 3%);
-    --vitra-glass-bg-fallback: var(--vitra-color-surface);
+
+    /* A genuinely opaque surface. --vitra-glass-bg is tuned to be blurred
+       (3-5% alpha); without a backdrop-filter it would be almost invisible,
+       so every unsupported / opted-out / solid path paints this instead. */
+    --vitra-glass-bg-solid: var(--vitra-color-bg);
+    --vitra-glass-bg-fallback: var(--vitra-glass-bg-solid);
+
+    /* Navbar glass: nearly opaque own surface (readable even with no blur)
+       plus a light 8px blur, instead of a 3% film with a 24px blur over
+       whatever hero is animating behind it. */
+    --vitra-navbar-bg: color-mix(in srgb, var(--vitra-color-bg) 90%, transparent);
 
     /* Floating menus (dropdowns) sit over arbitrary page content, not
        the controlled scenery/hero backdrop --vitra-glass-bg is tuned
@@ -89,6 +102,13 @@
     overflow-wrap: anywhere;
   }
 
+  /* Subtle glass variant - solid fallback; the blurred fill is set in the
+     @supports block below so it can follow the theme's --vitra-glass-bg. */
+  .vitra-glass-subtle {
+    background: var(--vitra-glass-bg-fallback);
+    border-color: var(--vitra-color-border);
+  }
+
   /* Enhanced glass effect using backdrop-filter */
 
   /* Glass Variants - with webkit prefix for Safari < 15 */
@@ -140,6 +160,7 @@
     }
 
     .vitra-glass-subtle {
+      background: var(--vitra-light-face), var(--vitra-glass-bg);
       backdrop-filter: blur(var(--vitra-blur-sm));
     }
   }
@@ -179,9 +200,11 @@
     background-repeat: no-repeat;
   }
 
-  /* Reflective Surface (Luxury addition) */
+  /* Reflective Surface (Luxury addition) - background-image only, so it
+     layers over the glass' own theme background instead of replacing it
+     (a white 1-5% wash erased the light themes' readable glass fill). */
   .vitra-glass-reflect {
-    background: linear-gradient(
+    background-image: linear-gradient(
       135deg,
       hsl(0deg 0% 100% / 5%) 0%,
       hsl(0deg 0% 100% / 1%) 50%,
@@ -189,10 +212,5 @@
     );
   }
 
-  /* Subtle glass variant - lighter blur and transparency */
-  .vitra-glass-subtle {
-    background: rgb(255 255 255 / 5%);
-    border-color: var(--vitra-color-border);
-  }
 }
 

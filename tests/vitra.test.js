@@ -1371,6 +1371,68 @@ describe('Scenery Module', () => {
 
     expect(document.querySelector('.vitra-scenery').children.length).toBe(0);
   });
+
+  it('drives the drift from JS by default (20 Hz low-frequency mode), with no leftover style on destroy', () => {
+    document.body.innerHTML = '<div class="vitra-scenery-inline"></div>';
+    Vitra.scenery.init();
+    const el = document.querySelector('.vitra-scenery-inline');
+    const sky = el.querySelector('.vitra-scenery-sky');
+    const far = el.querySelector('.vitra-scenery-ridge-far');
+    const mid = el.querySelector('.vitra-scenery-ridge-mid');
+
+    expect(el.classList.contains('vitra-scenery-driven')).toBe(true);
+    expect(sky.style.transform).toBe('');
+    expect(far.style.transform).toContain('translateX(');
+    expect(mid.style.transform).toContain('translateX(');
+
+    Vitra.scenery.destroy();
+    expect(el.classList.contains('vitra-scenery-driven')).toBe(false);
+    expect(far.style.transform).toBe('');
+    expect(mid.style.transform).toBe('');
+  });
+
+  it('supports data-vitra-scenery-drift="css" and "off" without fighting the CSS', () => {
+    document.body.innerHTML =
+      '<div id="a" class="vitra-scenery-inline" data-vitra-scenery-drift="css"></div>' +
+      '<div id="b" class="vitra-scenery-inline" data-vitra-scenery-drift="off"></div>';
+    Vitra.scenery.init();
+    const a = document.getElementById('a');
+    const b = document.getElementById('b');
+    expect(a.classList.contains('vitra-scenery-driven')).toBe(false);
+    expect(a.querySelector('.vitra-scenery-ridge-far').style.transform).toBe('');
+    expect(b.classList.contains('vitra-scenery-driven')).toBe(false);
+    expect(b.classList.contains('vitra-scenery-static')).toBe(true);
+    Vitra.scenery.init({ drift: 'js' });
+    expect(a.classList.contains('vitra-scenery-driven')).toBe(true);
+    expect(b.classList.contains('vitra-scenery-driven')).toBe(true);
+    Vitra.scenery.init({ drift: 'off' });
+    expect(a.classList.contains('vitra-scenery-static')).toBe(true);
+    expect(b.classList.contains('vitra-scenery-static')).toBe(true);
+  });
+
+  it('content-host variant keeps the host accessible and hides only its layers', () => {
+    document.body.innerHTML =
+      '<section class="vitra-scenery-inline vitra-scenery-host"><p id="copy">Hello</p>' +
+      '<div class="vitra-scenery-sky"></div></section>';
+    Vitra.scenery.init();
+    const host = document.querySelector('.vitra-scenery-host');
+    expect(host.getAttribute('aria-hidden')).toBeNull();
+    expect(host.querySelector('.vitra-scenery-sky').getAttribute('aria-hidden')).toBe('true');
+    expect(document.getElementById('copy').textContent).toBe('Hello');
+    Vitra.scenery.destroy();
+    expect(host.querySelector('.vitra-scenery-sky')).not.toBeNull();
+  });
+
+  it('promotes an inline root that holds copy and no layers to a content host', () => {
+    document.body.innerHTML =
+      '<section class="vitra-scenery-inline"><div class="hero-inner"><h1>Hello</h1></div></section>';
+    Vitra.scenery.init();
+    const el = document.querySelector('.vitra-scenery-inline');
+    expect(el.classList.contains('vitra-scenery-host')).toBe(true);
+    expect(el.children.length).toBe(9); // 1 content + 8 layers
+    expect(el.getAttribute('aria-hidden')).toBeNull();
+    expect(el.querySelector('.vitra-scenery-sky').getAttribute('aria-hidden')).toBe('true');
+  });
 });
 
 describe('Module Structure', () => {
@@ -1810,6 +1872,7 @@ describe('Edge cases (task 12)', () => {
       window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
       window.IntersectionObserver = class {
         observe(el) { observed.push(el); }
+        unobserve(el) { const i = observed.indexOf(el); if (i >= 0) observed.splice(i, 1); }
         disconnect() {}
       };
     });
@@ -1818,10 +1881,12 @@ describe('Edge cases (task 12)', () => {
       window.matchMedia = origMM;
     });
 
-    it('is a no-op before init', () => {
+    it('queues an element observed before init and starts observing it at init', () => {
       const el = document.createElement('div');
       Vitra.motionGuard.observe(el);
       expect(observed).toEqual([]);
+      Vitra.motionGuard.init();
+      expect(observed).toContain(el);
     });
 
     it('observes an element once, and scenery.mount() uses it', () => {
@@ -1832,6 +1897,17 @@ describe('Edge cases (task 12)', () => {
       expect(observed).toContain(el);
       Vitra.motionGuard.observe(el);
       expect(observed.filter(o => o === el).length).toBe(1);
+    });
+
+    it('refresh() picks up scenes added later, unobserve() drops them', () => {
+      document.body.innerHTML = '<div id="s" class="vitra-scenery-inline"></div>';
+      Vitra.motionGuard.init();
+      const el = document.getElementById('s');
+      expect(observed).toContain(el);
+      Vitra.motionGuard.unobserve(el);
+      expect(observed).not.toContain(el);
+      Vitra.motionGuard.refresh();
+      expect(observed).toContain(el);
     });
   });
 

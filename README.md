@@ -6,7 +6,7 @@
 [![CSS 18.6 kB brotli](https://img.shields.io/badge/css-18.6%20kB%20brotli-brightgreen)](#sizes)
 [![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](#trust)
 
-A CSS framework for glass surfaces, ambient motion and a living landscape behind your content. One stylesheet, an optional 7 kB script, no dependencies, no build step.
+A CSS framework for glass surfaces, ambient motion and a living landscape behind your content. One stylesheet, an optional 8.7 kB script, no dependencies, no build step.
 
 [![The Vitra demo hero: a night sky with a moon and mountain ranges behind the title](docs/assets/hero.jpg)](https://desvosoft.github.io/Vitra/)
 
@@ -67,8 +67,8 @@ Vitra is not published on the npm registry. Do not install a registry package na
 
 | Piece | Contains | Brotli |
 |-------|----------|--------|
-| `dist/vitra.core.min.css` | tokens, themes, glass, motion, layout, components, utilities | 13.3 kB |
-| `dist/vitra.scenery.min.css` | the mountain scenery (needs `core`) | 5.0 kB |
+| `dist/vitra.core.min.css` | tokens, themes, glass, motion, layout, components, utilities | 13.9 kB |
+| `dist/vitra.scenery.min.css` | the mountain scenery (needs `core`) | 5.3 kB |
 | `dist/vitra.effects.min.css` | particles, static noise overlay, progress ring, scroll reveal (needs `core`) | 1.7 kB |
 
 ```html
@@ -77,14 +77,14 @@ Vitra is not published on the npm registry. Do not install a registry package na
 <link rel="stylesheet" href="dist/vitra.effects.min.css">  <!-- only if you use particles or shader effects -->
 ```
 
-Load order between the pieces does not matter. Compressed separately the three add up to more than the bundle (20.0 kB against 18.6 kB), so use the pieces to leave one out, not to load all three. With a bundler: `vitra-css/core.css`, `vitra-css/scenery.css`, `vitra-css/effects.css`.
+Load order between the pieces does not matter. Compressed separately the three add up to more than the bundle (20.9 kB against 19.6 kB), so use the pieces to leave one out, not to load all three. With a bundler: `vitra-css/core.css`, `vitra-css/scenery.css`, `vitra-css/effects.css`.
 
 ---
 
 ## What's in it
 
--   **Glass surfaces** with `backdrop-filter`, each behind `@supports` with a solid fallback.
--   **Ambient scenery**: a CSS-only mountain landscape with faceted ranges, twinkling stars and a moon. One element of markup; it re-colours itself from the theme's accent.
+-   **Glass surfaces** with `backdrop-filter` on the glass family and a real opaque fallback (`--vitra-glass-bg-fallback`); persistent chrome (navbar, drawer), glass buttons, modals, toasts, dropdowns and tooltips use solid-enough theme tints by default. Solid mode per panel (`.vitra-glass-solid`) or globally (`html[data-vitra-glass="off"]`), plus automatic solid surfaces under `prefers-reduced-transparency`.
+-   **Ambient scenery**: a CSS-only mountain landscape with faceted ranges, twinkling stars and a moon. One element of markup; it re-colours itself from the theme's accent. `.vitra-scenery-host` is the safe variant when the hero copy lives inside the scene; with `vitra.js`, drift runs at a 20 Hz low-frequency transform instead of compositing huge masked layers at every refresh.
 -   **Components**: buttons, cards, forms, switch, checkbox and radio, tabs, modal, drawer, dropdown, tooltip, toast, progress, badges, alerts, tables, navbar. Each one is checked in every theme, with the keyboard, on touch targets, under reduced motion and without JavaScript.
 -   **Seven themes** (`light`, `dark`, `auto`, `pastel`, `neon`, `ocean`, `emerald`) driven by tokens; `auto` follows the system and is generated from `light` and `dark`, so it cannot drift.
 -   **Motion that stays off the main thread**: ambient loops animate `transform` and `opacity`, pause when offscreen, and stop under `prefers-reduced-motion`. Spring easing tokens for things that arrive.
@@ -109,9 +109,9 @@ Brotli, measured by `size-limit` on every build:
 
 | File | Size | Budget |
 |------|------|--------|
-| `vitra.min.css` | 18.6 kB | 20 kB |
-| `vitra.min.js` | 7.3 kB | 7.5 kB |
-| `vitra.esm.js` | 9.8 kB | 10.6 kB |
+| `vitra.min.css` | 19.6 kB | 21 kB |
+| `vitra.min.js` | 8.7 kB | 9 kB |
+| `vitra.esm.js` | 11.6 kB | 12 kB |
 
 ---
 
@@ -226,7 +226,7 @@ Vitra.particles.spawn(15, {
 
 An ambient backdrop that turns `.vitra-glass` panels into a window onto a scene instead of a translucent card on a flat color: SVG-silhouette mountain ranges at three depths, a moon (or low sun on light themes) with a breathing corona, a star field that shimmers against a steady far plane, drifting wisps and valley mist. Colors derive from the active theme's accent hue.
 
-It is built to be light: every moving layer animates `transform`/`opacity` only (no repaints, no main-thread work), the ranges and clouds glide continuously at sub-pixel precision (in Firefox too, which otherwise moves a layer a whole pixel at a time), the foreground stands still, and `Vitra.motionGuard` pauses the scene while it is offscreen. Respects `prefers-reduced-motion`.
+It is built to be light: every moving layer animates `transform`/`opacity` only (no repaints, no main-thread work), the ranges and clouds glide at sub-pixel precision (in Firefox too, which otherwise moves a layer a whole pixel at a time), the foreground stands still, and `Vitra.motionGuard` pauses the scene while it is offscreen or the tab is hidden. With `vitra.js` loaded the slow drift is stepped at 20 Hz from JS (`.vitra-scenery-driven`), so 200%-wide masked layers are not re-composited on every frame of a 240 Hz display; the CSS-only fallback keeps the continuous keyframes. `data-vitra-scenery-drift="js|css|off"` (or `Vitra.scenery.init({ drift })`) chooses the driver. Respects `prefers-reduced-motion`.
 
 ```html
 <!-- Full-page fixed backdrop. With vitra.js loaded, one element is all you write -->
@@ -236,6 +236,14 @@ It is built to be light: every moving layer animates `transform`/`opacity` only 
 <section style="position: relative;">
   <div class="vitra-scenery-inline" data-vitra-moon="crescent"></div>
   <div class="vitra-glass" style="position: relative;">Content over the scene</div>
+</section>
+
+<!-- Hero with the copy inside the scene: host variant sizes to its content -->
+<section class="vitra-scenery-inline vitra-scenery-host">
+  <div class="vitra-scenery-content">
+    <h1>Hello</h1>
+    <p>Not clipped on short viewports or 400% zoom.</p>
+  </div>
 </section>
 ```
 
@@ -305,13 +313,16 @@ Vitra leverages cutting-edge CSS for progressive enhancement:
 
 ## Accessibility & Performance
 
--   **Reduced Motion**: All transitions and animations auto-disable if `prefers-reduced-motion` is detected. Supported at CSS (`0.01ms !important`) and JS levels; the scenery holds a static frame and animated theme changes fall back to an instant swap.
--   **Compositor-only ambient motion**: scenery, aurora, border glow, drawer and skeleton shimmer animate `transform`/`opacity` only: 0 repaints and no main-thread work on an idle page. Aurora and the star twinkle advance in steps on a shared 10 Hz clock, where a step changes no pixel by more than 2/255; everything whose steps were visible on screen (the scenery's ranges, clouds and moon glow) interpolates continuously.
--   **Offscreen pause**: `Vitra.motionGuard` stops ambient loops outside the viewport.
+-   **Reduced Motion**: All transitions, animations and scroll-driven timelines stop under `prefers-reduced-motion` (including delays, pseudo-elements, particles, reveals, theme view transitions, drawer/navbar/modal), and the scenery holds a static frame. The JS drift driver and theme view transition skip motion too.
+-   **Compositor-friendly ambient motion**: scenery, aurora, border glow, skeleton shimmer and particles animate `transform`/`opacity`; no background-position animation or per-frame repaint (`.vitra-gradient-text` is static in 2.0). Scenery drift is 20 Hz JS or static by default with JS loaded.
+-   **Blur budget**: persistent chrome and near-opaque overlays skip `backdrop-filter`; `.vitra-glass-solid`, `html[data-vitra-glass="off"]`, `data-config {"glass":"off"}` and `prefers-reduced-transparency` provide solid surfaces without losing theme contrast.
+-   **Offscreen & hidden-tab pause**: `Vitra.motionGuard` stops ambient loops outside the viewport and while `document.hidden`, drops `will-change` while paused, and `motionGuard.refresh()/observe()/unobserve()` manage dynamically added elements.
+-   **Print & forced colours**: `@media print` reveals content, hides scenery/decor, flattens glass and switches to a light paper palette; `forced-colors` gives inputs a visible focus outline and keeps icon controls visible; `prefers-contrast: more` strengthens text tokens, borders and focus rings.
+-   **No-JS**: reveals stay visible (`@media (scripting: none)`), and the mobile navbar shows its link row instead of a dead burger.
 -   **Resource Safety**: Particle counts capped (15 mobile, 40 desktop).
 -   **Contrast**: checked with axe-core against WCAG 2.2 AA across all themes and with assertions (4.5:1 text, 3:1 control borders) on the kitchen-sink page in Chromium and Firefox. Safari is not tested; status badges use a fixed dark ink (`--vitra-color-on-status`) so they stay legible in light themes.
--   **Screen Reader Support**: `aria-live` announcer on theme changes, `aria-describedby` on tooltips, `role="dialog"` + `aria-modal` on modals (focus trapped and returned; the drawer adds `inert` while closed), a live region for toasts, arrow-key navigation in dropdowns, `.vitra-sr-only` utilities. Scenery is `aria-hidden`.
--   **Bundle Size**: CSS ~141 KB minified (18.6 kB brotli), JS ~23 KB minified (7.3 kB brotli). Monitored via `size-limit`.
+-   **Screen Reader Support**: `aria-live` announcer on theme changes, `aria-describedby` on tooltips, `role="dialog"` + `aria-modal` on modals (focus trapped and returned; the drawer adds `inert` while closed), a live region for toasts, arrow-key navigation in dropdowns, `.vitra-sr-only` utilities. Scenery is `aria-hidden` (only its layers for `.vitra-scenery-host`, so hero copy stays in the accessibility tree).
+-   **Bundle Size**: CSS ~154 KB minified (19.6 kB brotli), JS ~27 KB minified (8.7 kB brotli). Monitored via `size-limit`.
 
 ---
 
@@ -327,6 +338,7 @@ Vitra leverages cutting-edge CSS for progressive enhancement:
 | [Audit (1.14)](docs/AUDIT-2026-11-16.md) | Code, themes and mobile audit behind the 1.14 release |
 | [Audit & Roadmap](docs/AUDIT-2026.md) | Full codebase audit, gaps, future plans |
 | [Performance & A11y Audit (1.13)](docs/AUDIT-2026-10-05.md) | Measured before/after, causes, open items |
+| [Performance, A11y & Compatibility Audit (2.0)](docs/AUDIT-2026-12-14.md) | Scenery drift, blur budget, content host, reduced motion/contrast/print, measurements and open items |
 
 ---
 

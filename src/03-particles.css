@@ -52,6 +52,10 @@
     animation-play-state: paused;
   }
 
+  .vitra-motion-paused > .vitra-particle {
+    will-change: auto;
+  }
+
   /* --- PARTICLE ANIMATION --- */
   @keyframes vitra-particle-float {
     0%, 100% {
@@ -221,6 +225,7 @@
     .vitra-particles-emoji {
       /* Disable all animations */
       animation: none !important;
+      will-change: auto;
 
       /* Reduce visual complexity */
       opacity: 0.3;

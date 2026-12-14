@@ -47,20 +47,23 @@
     "size": "size-limit",
     "test:unit": "vitest run",
     "test:browser": "playwright test",
-    "test:types": "npx -y -p typescript@5 tsc --noEmit -p tests/types/tsconfig.json"
+    "test:types": "npx -y -p typescript@5 tsc --noEmit -p tests/types/tsconfig.json",
+    "bench:audit": "node scripts/measure-audit.cjs",
+    "bench:gpu": "node scripts/measure-gpu.cjs",
+    "shots:audit": "node scripts/audit-shots.cjs"
   },
   "size-limit": [
     {
       "path": "dist/vitra.min.css",
-      "limit": "20 kB"
+      "limit": "21 kB"
     },
     {
       "path": "dist/vitra.core.min.css",
-      "limit": "13.5 kB"
+      "limit": "14.5 kB"
     },
     {
       "path": "dist/vitra.scenery.min.css",
-      "limit": "5.5 kB"
+      "limit": "5.75 kB"
     },
     {
       "path": "dist/vitra.effects.min.css",
@@ -68,15 +71,15 @@
     },
     {
       "path": "dist/vitra.min.js",
-      "limit": "7.5 kB"
+      "limit": "9 kB"
     },
     {
       "path": "dist/vitra.esm.js",
-      "limit": "10.6 kB"
+      "limit": "12 kB"
     },
     {
       "path": "dist/vitra.cjs",
-      "limit": "10.6 kB"
+      "limit": "12.5 kB"
     }
   ],
   "devDependencies": {

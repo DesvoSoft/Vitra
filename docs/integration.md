@@ -195,8 +195,9 @@ Only the first element in the document that carries `data-config` is read. The d
   "drawer": true,              // Drawer toggles, Esc, focus trap (true by default)
   "dropdown": true,            // Dropdown click/keyboard handling (true by default)
   "spotlight": true,           // Pointer-follow glow on .vitra-spotlight (true by default)
-  "scenery": true,             // Fill empty .vitra-scenery roots with their layers (true by default)
-  "motionGuard": true          // Pause ambient animations while offscreen (true by default)
+  "scenery": true,             // or { "drift": "auto"|"js"|"css"|"off", "interval": 50 }
+  "motionGuard": true,         // Pause ambient animations while offscreen (true by default)
+  "glass": "solid"             // "solid" (or false) turns every backdrop-filter into a solid surface
 }
 ```
 
@@ -537,12 +538,16 @@ import { motionGuard } from './vitra.esm.js';
 
 motionGuard.init();           // runs on load unless "motionGuard": false
 motionGuard.observe(el);      // put one more element under the offscreen pause
+motionGuard.refresh();        // rescan the document for matching elements
+motionGuard.unobserve(el);    // stop watching one element
 motionGuard.destroy();
 ```
 
-The guard adds `.vitra-motion-paused` to ambient loops while they are outside the viewport (plus 50 px): aurora, border glow, scenery, particles (through their container), spinners, skeletons, animated progress bars and indeterminate rings.
+The guard adds `.vitra-motion-paused` to ambient loops while they are outside the viewport (plus 50 px): aurora, border glow, scenery, particles (through their container), spinners, skeletons, animated progress bars and indeterminate rings. It also pauses every observed element while `document.hidden` (background tab) and resumes the ones that are still in view when the tab returns.
 
-It collects the matching elements once, at `init()`. **Elements you add to the page later are not observed automatically** (there is no `MutationObserver`): call `Vitra.motionGuard.observe(el)` for them. `scenery.mount()` and `particles.spawn()` do that for the elements they create. `observe()` does nothing before `init()`, and `init()` does nothing under `prefers-reduced-motion` (the CSS already stops those animations).
+It collects the matching elements at `init()`. **Elements you add to the page later are not observed automatically** (there is no `MutationObserver`): call `Vitra.motionGuard.observe(el)` or `refresh()` for them. `scenery.mount()` and `particles.spawn()` call `observe()` for you. `observe()` before `init()` is queued and observed as soon as `init()` runs. The guard keeps observing under `prefers-reduced-motion` (CSS stops the animations) so toggling the OS setting at runtime needs no reload.
+
+Sites that inject their own JS motion can use the same pause switch with `html[data-vitra-motion="off"]` (CSS pauses every observed loop and `Vitra.scenery` stops writing transforms), or the `.vitra-motion-paused` class on any single root.
 
 ### destroyAll
 
@@ -666,7 +671,7 @@ Ambient, eight-layer mountain-landscape backdrop. Pure CSS — works with no JS,
 </div>
 ```
 
-The eight child layers are always the same regardless of which root class is used — only the root's positioning changes. The root element must always carry `aria-hidden="true"`; it's decorative only. `.vitra-scenery-stars` is opacity-gated to `0` on light-scheme themes (`light`, `pastel`, and `auto` under a light OS scheme) — safe to always include in markup, it just won't render there.
+The eight child layers are always the same regardless of which root class is used — only the root's positioning changes. A decorative `.vitra-scenery` / `.vitra-scenery-inline` root carries `aria-hidden="true"`; **never** put `aria-hidden` on a `.vitra-scenery-host` (it holds real copy) — hide only its layer children. `.vitra-scenery-stars` is opacity-gated to `0` on light-scheme themes (`light`, `pastel`, and `auto` under a light OS scheme) — safe to always include in markup, it just won't render there.
 
 **Overridable tokens:**
 
@@ -682,6 +687,7 @@ The eight child layers are always the same regardless of which root class is use
 | `--vitra-scenery-speed` | `1` | Drift speed multiplier (higher = faster) |
 | `--vitra-scenery-intro` | `1` | Entrance fade length multiplier (`2` = slower, `0` = no entrance) |
 | `--vitra-scenery-depth` | `1` | Scroll-depth strength for `.vitra-scenery-inline` (`0` = layers stay locked) |
+| `--vitra-scenery-min-height` | `min(70svh, 36rem)` | Minimum height of a `.vitra-scenery-host`; copy always grows past it |
 | `--vitra-scenery-opacity-far` / `-mid` / `-near` | `0.6` / `0.75` / `0.92` | Per-layer opacity (atmospheric perspective) |
 | `--vitra-scenery-opacity-clouds` | `0.35` | Cloud layer opacity |
 
@@ -695,28 +701,49 @@ On dark-scheme themes the halo renders as a textured full moon (or crescent with
 
 Ridge and cloud silhouettes come from inline SVG masks (shape) colored by theme tokens (color) — no external assets. Where `mask-image` is unsupported, ridges/clouds gracefully fall back to soft gradient bands. The far and mid ranges and the clouds drift the same right-to-left direction at different speeds for a consistent parallax/wind read; the near foreground rise stands still. Under `prefers-reduced-motion: reduce`, all layers stop animating and hold position — the scene stays visible, just static.
 
-**One-element markup (`Vitra.scenery`).** With `vitra.js` loaded, an *empty* scenery root is filled with the eight layers (and `aria-hidden="true"`) on init — roots that already contain layers are never touched:
+**One-element markup (`Vitra.scenery`).** With `vitra.js` loaded, a scenery root with no layer markup is filled with the eight layers (and `aria-hidden="true"`) on init — roots that already contain layers are never touched:
 
 ```html
 <div class="vitra-scenery"></div>
 <div class="vitra-scenery-inline" data-vitra-moon="crescent"></div>
 ```
 
+**Scene with content inside it (hero section).** `.vitra-scenery-inline` is an absolutely-positioned overlay: its `contain: strict` includes size containment and it clips itself, so putting the hero copy *inside* it required every site to add its own `min-height` or lose copy on short viewports / 400% zoom. Use the content-host modifier instead — it stays in normal flow, sizes to its content (`min-height` is only a floor), keeps paint/layout containment without size containment, and lifts direct non-layer children above the halo:
+
+```html
+<section class="vitra-scenery-inline vitra-scenery-host">
+  <!-- With vitra.js loaded, leave layers out and Vitra mounts them;
+       without JS, paste the eight layer divs (aria-hidden="true"). -->
+  <div class="vitra-scenery-content">
+    <h1>Hello</h1>
+    <p>Copy grows the section instead of being clipped.</p>
+  </div>
+</section>
+```
+
+`Vitra.scenery.mount()` on a host never sets `aria-hidden` on the host (only on its decorative layers). `--vitra-scenery-min-height` tunes the floor; set it to `0` if content should size the section alone.
+
 ```javascript
-Vitra.scenery.init();                                   // fill every empty root; returns how many
-Vitra.scenery.mount('#hero-bg', { inline: true, moon: 'crescent' }); // turn any element into a scene
-Vitra.scenery.destroy();                                // remove only the layers it injected
+Vitra.scenery.init();                                   // fill roots without layers; returns how many
+Vitra.scenery.mount('#hero-bg', { inline: true, moon: 'crescent' });
+Vitra.scenery.init({ drift: 'css' });                   // switch every scene's drift mode at runtime
+Vitra.scenery.destroy();                                // remove only the layers it injected, stop the timer
 ```
 
 Opt out of the auto-fill with `"scenery": false` in `data-config`.
 
-**Motion, and what it costs.** Every moving layer animates `transform`/`opacity` only, so the scene runs on the compositor: an idle page performs no repaints and no per-frame style work.
+**Motion, and what it costs.** Moving layers change only `transform`/`opacity` (no repaints). With `vitra.js`, the slow drift is a 20 Hz main-thread transform write so huge masked layers are not re-composited on every display refresh; CSS-only pages use compositor-driven keyframes (no main-thread work, but re-compositing every frame on 240 Hz displays).
 
+- *Drift driver (2.0)* — the slow drift of the clouds and the far/mid ranges used to run as three infinite CSS keyframes on 200% (400% in portrait) masked layers. On a 240 Hz screen the compositor re-composited those huge layers every refresh even though the scene moves a few pixels per second. With `vitra.js` loaded, `Vitra.scenery` now drives the same motion from JS at 20 Hz (one `transform: translateX(...) skew(0.3deg)` write every 50 ms, same durations and `--vitra-scenery-speed`/portrait span), marks the root `.vitra-scenery-driven` and removes the CSS drift keyframes while keeping the scroll-depth animation on `translate`. It pauses with `.vitra-motion-paused`, `document.hidden`, `prefers-reduced-motion` and `html[data-vitra-motion="off"]`, and freezes its clock instead of jumping.
+  - `data-vitra-scenery-drift="js"` (default `auto`: JS when the script is loaded), `"css"` (infinite CSS keyframes, same look as 2.0's fallback / CSS-only pages), `"off"` (no drift), or the class `.vitra-scenery-static` for CSS-only static scenes.
+  - Config: `{"scenery": {"drift": "css", "interval": 50}}` or `Vitra.scenery.init({ drift, interval })`; `interval` is clamped to ≥16 ms.
+  - Switching from CSS to JS at runtime captures the CSS animation's current time, so the landscape does not jump back to 0%; switching from JS back to CSS restarts the CSS keyframes at 0% (best done on load, via the attribute or config).
+  - With CSS only (no JS), the original continuous keyframes remain; `data-vitra-scenery-drift="off"` / `.vitra-scenery-static` still stops them.
 - *Twinkle* — the near star field shimmers (an opacity flicker on its wrapper, five steps a second) against a far plane that holds steady. Nothing that paints a star tile is ever animated: Firefox re-rasterizes an element's SVG backgrounds and masks every time that element changes.
 - *Entrance* — the whole scene fades up as one piece, a single opacity animation on the root. A scene that starts offscreen fades up when it scrolls into view.
-- *Scroll depth* (`.vitra-scenery-inline`, browsers with CSS scroll-driven animations) — while the host scrolls out of view, the sky and moon lag the most, the far range less, the near treeline barely at all. No scroll listener. **The host must not be `overflow: hidden`** — that makes it the scroll container the timeline attaches to, and the effect silently stays off. Use `overflow: clip`, or nothing: the scenery root clips itself.
-- *Gliding drift* — the ranges and clouds interpolate continuously (`linear`), so they land on sub-pixel positions every frame instead of advancing a pixel at a time. Their keyframes carry a `skewX(0.3deg)` that is not a look: Firefox snaps a layer whose transform is a pure translation to whole device pixels, and a transform that is not axis-aligned cannot be snapped. If you override the drift keyframes, keep the skew (and the `transform-origin: 0 100%` on the layers) or Firefox goes back to ticking. The moon's glow breathes continuously too. Only the star twinkle is stepped: it is a flicker, not travel.
-- *Offscreen* — `Vitra.motionGuard` pauses every layer, pseudo-elements included, while the root is outside the viewport.
+- *Scroll depth* (`.vitra-scenery-inline`, browsers with CSS scroll-driven animations) — while the host scrolls out of view, the sky and moon lag the most, the far range less, the near treeline barely at all. No scroll listener. **The host must not be `overflow: hidden`** — that makes it the scroll container the timeline attaches to, and the effect silently stays off. Use `overflow: clip`, or nothing: the scenery root clips itself. `.vitra-scenery-host` already uses `overflow: clip`.
+- *Gliding drift* — when the CSS driver is used, the ranges and clouds interpolate continuously (`linear`), landing on sub-pixel positions and carrying a `skewX(0.3deg)` (Firefox snaps pure translations to whole device pixels). The JS driver writes the same translate+skew at 20 Hz. The moon's glow breathes continuously; only the star twinkle is stepped: it is a flicker, not travel.
+- *Offscreen* — `Vitra.motionGuard` pauses every layer, pseudo-elements included, while the root is outside the viewport; paused scenes drop `will-change` so their compositor textures can be released until they return.
 
 **Reshaping the mountains.** The ridge masks are generated, not hand-drawn: `node scripts/gen-ridges.cjs --write` rewrites them in `src/09-scenery.css`. Edit the `FAR` / `MID` control points to move summits and valleys, or set `SEED_FAR` / `SEED_MID` / `SEED_NEAR` to re-roll the crag detail and the tree stands.
 
@@ -731,6 +758,20 @@ Opt out of the auto-fill with `"scenery": false` in `data-config`.
 ```
 
 It replaces the animated mesh gradient and glow orbs of 1.x. If the backdrop has to move, use `.vitra-aurora-bg`, or the scenery.
+
+### Glass blur budget and solid mode
+
+A `backdrop-filter` is re-evaluated whenever the pixels behind the surface change — on every frame over an animated hero, and on every scroll frame under a sticky navbar. Measured on this audit's software renderer, a 12-card glass grid over a moving background ran at ~46 fps against 60 fps with the blur off; a single glass navbar over the moving scenery cost ~5% there, and the HelloWorld site measured ~15% on its integrated GPU. The radius mattered far less than the presence of the filter, so 2.0 changes *which surfaces blur* instead of shrinking the kernel:
+
+- **No blur by default on persistent chrome and nearly-opaque surfaces:** `.vitra-navbar-glass` is a 90% theme-tinted surface (`--vitra-navbar-bg`), `.vitra-drawer-glass` and `.vitra-btn-glass` match it, and modal overlay/panel, toast, dropdown menu and tooltip use their solid-enough menu/dim surfaces. They remain readable over animated backgrounds without recompositing a blur every frame.
+- **Opt in where the frosted look matters:** add `.vitra-navbar-glass-blur` to a navbar (restores the translucent glass fill + `--vitra-blur-sm`), or `.vitra-glass-blur` to any surface to restore the translucent glass fill + `backdrop-filter: blur(var(--vitra-blur-md))`. All are inside `@supports (backdrop-filter…)`, so unsupported browsers keep the solid surface.
+- **Solid variant:** `.vitra-glass-solid` on any glass component (glass, button, card, navbar, drawer…) removes its backdrop-filter and paints `--vitra-light-face` over `--vitra-glass-bg-solid`.
+- **Global off switch:** `html[data-vitra-glass="off"]` (or `data-config='{"glass":"off"}'` / `"glass": false`) turns every backdrop-filter into a solid theme surface without touching markup. It also works with no JS because it is a plain CSS attribute.
+- **OS preference:** `@media (prefers-reduced-transparency: reduce)` applies the same solid surfaces automatically; `@media (prefers-contrast: more)` additionally switches to opaque tokens, stronger text tokens, 2px control borders and 3px focus rings.
+- **Real solid fallback:** `--vitra-glass-bg-fallback` now resolves to the opaque `--vitra-glass-bg-solid` (`var(--vitra-color-bg)` by default), not to the 5%-alpha `--vitra-color-surface`. `--vitra-glass-bg-solid` can be themed per `[data-theme]`.
+- If a page does stack dozens of blurred `.vitra-glass` panels, keep the glass identity for the few that matter and add `.vitra-glass-solid` (or apply `html[data-vitra-glass="off"]`) to the rest — that is the same trade HelloWorld made by hand for its glass cards.
+
+The `--vitra-blur-sm/md/lg/xl` tokens keep their shipped values (12/24/48/64 px, smaller at ≤768 px) because the audit measured no meaningful frame-rate change from trimming the radius; themes and visual identity are unchanged.
 
 ### Light model tokens
 
@@ -872,6 +913,9 @@ Vitra uses data attributes for declarative configuration without JavaScript.
 | Attribute | Value | Description |
 |-----------|-------|-------------|
 | `data-vitra-moon` | `crescent` | On an empty scenery root: crescent instead of full moon |
+| `data-vitra-scenery-drift` | `auto` (default), `js`, `css`, `off` | Drift driver for this scene: JS 20 Hz, CSS keyframes, or static |
+| `data-vitra-motion` | `off` | On `<html>`: pause observed Vitra loops and the scenery JS driver (escape hatch for site-injected motion) |
+| `data-vitra-glass` | `off` | On `<html>`: replace every backdrop-filter with a solid theme surface |
 
 ---
 
@@ -1074,6 +1118,24 @@ but a few patterns can still add up if you stack many instances on one page:
 | `--vitra-border-glow-angle`, `--vitra-shape-morph-duration` | nothing |
 
 `.vitra-gradient-text` is now a static two-stop gradient. `import { ripple }` no longer works.
+
+#### Sites that patched Vitra from outside (HelloWorld / 1.14 recipes)
+
+2.0 moves these workarounds into the framework; the external patches can be removed one by one:
+
+| External patch | What to do on 2.0 |
+|---|---|
+| JS timer rewriting scenery drift transforms, CSS killing `vitra-scenery-drift-*` | Remove it. `Vitra.scenery` now drives the same 20 Hz transform itself (default `auto`, same durations, `--vitra-scenery-speed`, portrait span, pause/reduced-motion/hidden-tab rules). Keep `data-vitra-scenery-drift="css"` only if you deliberately want the continuous CSS keyframes; `"off"` for static. |
+| Override `.vitra-scenery-inline { animation: none }` + keep only scroll-depth | Remove it; use the drift modes above (scroll depth is preserved). |
+| Custom scroll-depth `< 768px` overrides and `.vitra-motion-paused` manually toggled by site JS | Not needed unless you have your own JS loops; `motionGuard` handles viewport + hidden tab, and `html[data-vitra-motion="off"]` / `.vitra-motion-paused` are the manual switches. |
+| `#home > .vitra-scenery-ridge-* { will-change: ... }` | Remove; `.vitra-scenery-driven` keeps `will-change` on moving carriers and drops it while paused/static. |
+| `min-height: max(78vh, 30rem)` on a hero section that *is* `.vitra-scenery-inline` and holds the copy | Move to `class="vitra-scenery-inline vitra-scenery-host"` (in flow, sizes to copy, `--vitra-scenery-min-height` floor) and remove the magic min-height. |
+| `body .vitra-navbar-glass { backdrop-filter: none; background-color: … }` | Remove. `.vitra-navbar-glass` is now a 90% solid tint with no backdrop-filter by default; add `.vitra-navbar-glass-blur` only if you want the old blur on a static backdrop. |
+| `body .vitra-glass, body .vitra-btn-glass { backdrop-filter: none }` | `.vitra-btn-glass` is already de-blurred by default. For the rest prefer `html[data-vitra-glass="off"]` (or `{"glass":"off"}` in `data-config`) so solid backgrounds come from tokens in every theme; or keep blur for the few panels that matter and add `.vitra-glass-solid` to the rest. |
+| `--vitra-glass-bg` raised to ~52% because the site turned blur off | Optional; the solid switch uses the opaque `--vitra-glass-bg-solid` (`--vitra-color-bg`). Theme the solid token if you want a different tint. |
+| `body .vitra-glass` border/box-shadow removals, `.guide-pager-link` | Author styling choices; unchanged mechanism, keep them if still wanted. |
+| Removing `.vitra-gradient-text` animation / `background-position` | Already static in 2.0; remove the override. |
+| `.vitra-motion-paused .hero-sparkles i { animation-play-state: paused }` | Keep only if the site's own sparkle animation is still used and wants to follow Vitra's paused class. |
 
 ---
 

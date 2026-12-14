@@ -1,8 +1,8 @@
-vitra.min.css: sha256-uDEEDyzFC/UrGwny+dRuFz2p8oXWlL4di/31Xb7Wegk=
-vitra.min.js: sha256-agSnWO589kn9BHax+RCe7CnohyYdlprVOSm7ojXWCrs=
-vitra.core.css: sha256-dQ1bYPBzvkKyiFCREY/Qp3OdDnEMHBAdvRP2yHpxcFg=
-vitra.core.min.css: sha256-PANigOQrWtviNH8UgdoYNrr8buOzLcmHWyjem0XWm6o=
-vitra.scenery.css: sha256-mJ+l8rOUNiZQzZXKjpyxtLxFVL4KUqGdEHUK2kfkp0Y=
-vitra.scenery.min.css: sha256-iCmCgZ0clZqZcnlK1t2YVQqSf0LmVD8+pqPA9MLAn+E=
-vitra.effects.css: sha256-ik0rjfrIDtpN+UZHXQ2KOezw8icjnWaoJSfltR2bbiI=
-vitra.effects.min.css: sha256-LA+3VC5oMQgMesEAulloLFQmN3D4dlWfStUOUKIyuxw=
+vitra.min.css: sha256-5bxytNVQZ4h9wDkrRFWB9zaY9/HGm+jQXilbFfKqzRc=
+vitra.min.js: sha256-vRIcgsjc9IxqReS7/esPRg3q77mlYilhmJjFWu1VbuA=
+vitra.core.css: sha256-oGeU/F60YSO4K4eo7TP+jKqDFUOUgCLtTX7ASMVKu2E=
+vitra.core.min.css: sha256-R/aF6CaH0wQ3RQ3gUs4c6IbKz4f9UXn68PJjmR6d/Dw=
+vitra.scenery.css: sha256-5H/ub75jhuOHxl75QH8WiUIhoi5YqbItRaA6sl+rNNo=
+vitra.scenery.min.css: sha256-EjFlw7HJyAKVmucDJVldWQ4lNvCaaMo7w9zIYCgW1PM=
+vitra.effects.css: sha256-75/8yLoJTSC8sSgSnk0nvEwf/xZPH197ZitZD3OU4zo=
+vitra.effects.min.css: sha256-uy371vHLlWQ2UFFm32ieE5vro2EL16TVgXRH3Hyx5LM=

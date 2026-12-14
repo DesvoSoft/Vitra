@@ -1,0 +1,44 @@
+{
+  "scenery-dark": {
+    "identical": false,
+    "totalPx": 921600,
+    "diffPx": 288621,
+    "over8": 384,
+    "maxChannelDiff": 17
+  },
+  "scenery-light": {
+    "identical": false,
+    "totalPx": 921600,
+    "diffPx": 296753,
+    "over8": 2944,
+    "maxChannelDiff": 46
+  },
+  "scenery-nav-dark": {
+    "identical": false,
+    "totalPx": 921600,
+    "diffPx": 116085,
+    "over8": 18153,
+    "maxChannelDiff": 26
+  },
+  "glass-grid-dark": {
+    "identical": false,
+    "totalPx": 921600,
+    "diffPx": 111360,
+    "over8": 111046,
+    "maxChannelDiff": 157
+  },
+  "glass-grid-light": {
+    "identical": false,
+    "totalPx": 921600,
+    "diffPx": 110954,
+    "over8": 110458,
+    "maxChannelDiff": 51
+  },
+  "host-mobile": {
+    "identical": false,
+    "totalPx": 108000,
+    "diffPx": 2001,
+    "over8": 1735,
+    "maxChannelDiff": 92
+  }
+}

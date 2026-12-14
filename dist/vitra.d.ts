@@ -118,10 +118,14 @@ export interface SpotlightModule {
 export interface SceneryOptions {
   inline?: boolean;
   moon?: 'full' | 'crescent';
+  /** Drift driver: auto/js (20 Hz JS transform), css (keyframes), off. */
+  drift?: 'auto' | 'js' | 'css' | 'off';
+  /** Milliseconds between JS drift steps (default 50, minimum 16). */
+  interval?: number;
 }
 
 export interface SceneryModule {
-  init(): number;
+  init(options?: SceneryOptions): number;
   mount(target: string | HTMLElement, options?: SceneryOptions): HTMLElement | null;
   destroy(): void;
 }
@@ -129,6 +133,8 @@ export interface SceneryModule {
 export interface MotionGuardModule {
   init(): void;
   observe(el: Element): void;
+  unobserve(el: Element): void;
+  refresh(): void;
   destroy(): void;
 }
 

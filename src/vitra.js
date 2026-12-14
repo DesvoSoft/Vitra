@@ -504,6 +504,11 @@ const reveal = (() => {
   let _observer = null;
   let _revealedElements = [];
   const _pendingElements = new Set();
+  const _timers = new Set();
+  const _clearTimers = () => {
+    _timers.forEach(id => clearTimeout(id));
+    _timers.clear();
+  };
 
   // --- FAST-SCROLL DETECTION ---
   // Tracks scroll speed so a fast flick/fling doesn't queue up a visible
@@ -581,6 +586,7 @@ const reveal = (() => {
       _observer.disconnect();
       _observer = null;
     }
+    _clearTimers();
 
     // Collect all elements to observe
     let elements = [];
@@ -619,7 +625,11 @@ const reveal = (() => {
       const visible = entries.filter((entry) => entry.isIntersecting);
       const effectiveStagger = _isFastScrolling ? 0 : stagger;
       visible.forEach((entry, batchIndex) => {
-        setTimeout(() => _show(entry.target), batchIndex * effectiveStagger);
+        const id = setTimeout(() => {
+          _timers.delete(id);
+          _show(entry.target);
+        }, batchIndex * effectiveStagger);
+        _timers.add(id);
 
         _observer.unobserve(entry.target);
         _pendingElements.delete(entry.target);
@@ -648,6 +658,7 @@ const reveal = (() => {
    * Reset all revealed elements (for re-triggering)
    */
   const reset = () => {
+    _clearTimers();
     _revealedElements.forEach(el => {
       el.classList.remove(_cls(el));
       _hide(el);
@@ -664,6 +675,7 @@ const reveal = (() => {
    * Destroy reveal module - disconnect observer, clean up DOM
    */
   const destroy = () => {
+    _clearTimers();
     if (_observer) {
       _observer.disconnect();
       _observer = null;
@@ -937,6 +949,7 @@ const tooltip = (() => {
   let _active = null;
   let _cur = null;
   let _showTimeout = null;
+  let _fadeTimeout = null;
   let _touch = false;
   const _SEL = '[data-vitra-tooltip]';
   const _offset = 8;
@@ -1016,8 +1029,8 @@ const tooltip = (() => {
       _positionTooltip(targetEl, tooltipEl, position);
 
       // Show with animation (the opacity transition lives in CSS)
-      setTimeout(() => {
-        tooltipEl.style.opacity = '1';
+      _fadeTimeout = setTimeout(() => {
+        if (tooltipEl.isConnected) tooltipEl.style.opacity = '1';
       }, 10);
 
       _active = tooltipEl;
@@ -1036,6 +1049,7 @@ const tooltip = (() => {
    */
   const hide = () => {
     clearTimeout(_showTimeout);
+    clearTimeout(_fadeTimeout);
     _cur = null;
 
     // Only one tooltip is ever alive. Capture the node: the fade-out
@@ -1215,16 +1229,19 @@ const toast = (() => {
 const dropdown = (() => {
   const _supportsPopover = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
   let _initialized = false;
-  const _boundMenus = new WeakSet();
+  let _boundMenus = new WeakSet();
+  const _popoverListeners = [];
 
   // aria-expanded follows the popover's own state, so light dismiss
   // (outside click, Esc) is reflected too - not only toggle clicks.
   const _bindPopover = (menu, toggle) => {
     if (_boundMenus.has(menu)) return;
     _boundMenus.add(menu);
-    menu.addEventListener('toggle', (ev) => {
+    const onToggle = (ev) => {
       toggle.setAttribute('aria-expanded', String(ev.newState === 'open'));
-    });
+    };
+    menu.addEventListener('toggle', onToggle);
+    _popoverListeners.push([menu, onToggle]);
   };
 
   // A popover lives in the top layer: its containing block is the
@@ -1382,6 +1399,9 @@ const dropdown = (() => {
     _release();
     document.removeEventListener('click', _clickHandler);
     document.removeEventListener('keydown', _keyHandler);
+    _popoverListeners.forEach(([menu, fn]) => menu.removeEventListener('toggle', fn));
+    _popoverListeners.length = 0;
+    _boundMenus = new WeakSet();
     _initialized = false;
   };
 
@@ -1448,9 +1468,172 @@ const spotlight = (() => {
 // =========================================================================
 const scenery = (() => {
   const SELECTOR = '.vitra-scenery, .vitra-scenery-inline';
+  const LAYER_SEL = ':scope > [class^="vitra-scenery-"]';
   const LAYERS = ['sky', 'stars', 'clouds', 'halo', 'ridge-far', 'ridge-mid', 'ridge-near', 'grain'];
+  const DRIFT = { clouds: 400, 'ridge-far': 480, 'ridge-mid': 160 };
+  const DRIFT_NAMES = {
+    clouds: 'vitra-scenery-drift-clouds',
+    'ridge-far': 'vitra-scenery-drift-far',
+    'ridge-mid': 'vitra-scenery-drift-mid'
+  };
+  const AVAILABLE = ['auto', 'js', 'css', 'off'];
 
   let _mounted = [];
+  const _static = new Set();
+  let _opts = { drift: 'auto', interval: 50 };
+  const _scenes = new Map();
+  let _timer = 0;
+  let _last = 0;
+  let _bound = false;
+  let _portrait = null;
+  let _rafResize = 0;
+
+  const _driftMode = (el, options = {}) => {
+    const raw = options.drift || el.getAttribute('data-vitra-scenery-drift') ||
+      (el.classList.contains('vitra-scenery-static') && !_static.has(el) ? 'off' : _opts.drift);
+    return AVAILABLE.includes(raw) ? raw : 'auto';
+  };
+
+  const _layersOf = (el) => Object.keys(DRIFT).map(name => {
+    const node = el.querySelector(`:scope > .vitra-scenery-${name}`) || el.querySelector(`.vitra-scenery-${name}`);
+    return node ? { name, el: node, base: DRIFT[name] } : null;
+  }).filter(Boolean);
+
+  // Seconds a CSS drift animation had already advanced when JS takes over,
+  // so switching modes mid-run does not jump the landscape back to 0%.
+  const _phaseOffset = (el, name) => {
+    if (!el.getAnimations) return 0;
+    const a = el.getAnimations().find(x => x.animationName === DRIFT_NAMES[name]);
+    return a && typeof a.currentTime === 'number' ? a.currentTime / 1000 : 0;
+  };
+
+  const _speedOf = (el) => {
+    const v = parseFloat(getComputedStyle(el).getPropertyValue('--vitra-scenery-speed'));
+    return v > 0 ? v : 1;
+  };
+
+  const _tick = () => {
+    const now = performance.now();
+    const dt = Math.min((now - _last) / 1000, 0.1);
+    _last = now;
+    // Hidden tab, reduced motion or the data-vitra-motion="off" escape
+    // hatch freezes every scene without a jump.
+    if (document.hidden || _reducedMotion() || document.documentElement.dataset.vitraMotion === 'off') return;
+    const portrait = !!(_portrait && _portrait.matches);
+    _scenes.forEach((rec, root) => {
+      if (!root.isConnected) { _unregister(root); return; }
+      if (root.classList.contains('vitra-motion-paused')) return;
+      rec.elapsed += dt;
+      rec.layers.forEach(layer => {
+        const span = portrait && layer.name !== 'clouds' ? 2 : 1;
+        const duration = layer.base * span / rec.speed;
+        const phase = ((rec.elapsed + layer.offset) / duration) % 1;
+        layer.el.style.transform = `translateX(${(-phase * 50).toFixed(4)}%) skew(0.3deg)`;
+      });
+    });
+    if (!_scenes.size) _stopTimer();
+  };
+
+  const _startTimer = () => {
+    if (_timer || !_scenes.size || document.hidden) return;
+    _last = performance.now();
+    _timer = setInterval(_tick, _opts.interval);
+  };
+
+  const _stopTimer = () => {
+    if (_timer) clearInterval(_timer);
+    _timer = 0;
+  };
+
+  const _onVisibility = () => {
+    if (document.hidden) _stopTimer();
+    else _startTimer();
+  };
+
+  const _onResize = () => {
+    cancelAnimationFrame(_rafResize);
+    _rafResize = requestAnimationFrame(() => {
+      _scenes.forEach((rec, root) => { rec.speed = _speedOf(root); });
+    });
+  };
+
+  const _bind = () => {
+    if (_bound) return;
+    _bound = true;
+    document.addEventListener('visibilitychange', _onVisibility);
+    window.addEventListener('resize', _onResize, { passive: true });
+    if (!_portrait && window.matchMedia) _portrait = window.matchMedia('(max-aspect-ratio: 4/5)');
+  };
+
+  const _unbind = () => {
+    if (!_bound) return;
+    _bound = false;
+    document.removeEventListener('visibilitychange', _onVisibility);
+    window.removeEventListener('resize', _onResize);
+    cancelAnimationFrame(_rafResize);
+  };
+
+  const _unregister = (el) => {
+    const rec = _scenes.get(el);
+    if (!rec) return;
+    _scenes.delete(el);
+    rec.layers.forEach(layer => {
+      if (layer.own) layer.el.style.transform = '';
+    });
+    el.classList.remove('vitra-scenery-driven');
+  };
+
+  // Pick the drift strategy for one scene: JS (default when the script is
+  // loaded), CSS keyframes (css, or no JS), or no drift (off / .static).
+  const _register = (el, options = {}) => {
+    const mode = _driftMode(el, options);
+    const wasDriven = el.classList.contains('vitra-scenery-driven');
+    _unregister(el);
+    if (mode !== 'off') {
+      el.classList.remove('vitra-scenery-static');
+      _static.delete(el);
+    }
+    if (mode === 'css') return;
+    if (mode === 'off') {
+      el.classList.add('vitra-scenery-static');
+      _static.add(el);
+      return;
+    }
+    const layers = _layersOf(el).map(layer => ({
+      ...layer,
+      // Capture the running CSS animation's progress before turning it off.
+      offset: wasDriven ? 0 : _phaseOffset(layer.el, layer.name),
+      own: !layer.el.style.transform
+    }));
+    if (!layers.length) return;
+    el.classList.add('vitra-scenery-driven');
+    _scenes.set(el, { layers, elapsed: 0, speed: _speedOf(el) });
+    _bind();
+    _startTimer();
+    // Paint the first frame at once, so there is no gap between removing
+    // the CSS animation and the first 50 ms tick.
+    _last = performance.now();
+    const portrait = !!(_portrait && _portrait.matches);
+    _scenes.get(el).layers.forEach(layer => {
+      const span = portrait && layer.name !== 'clouds' ? 2 : 1;
+      const duration = layer.base * span / _scenes.get(el).speed;
+      const phase = ((layer.offset) / duration) % 1;
+      layer.el.style.transform = `translateX(${(-phase * 50).toFixed(4)}%) skew(0.3deg)`;
+    });
+  };
+
+  const _attach = (el, options = {}) => {
+    if (el.classList.contains('vitra-scenery-host')) {
+      el.querySelectorAll(LAYER_SEL).forEach(layer => layer.setAttribute('aria-hidden', 'true'));
+    }
+    const moon = options.moon || el.dataset.vitraMoon;
+    if (moon) {
+      const halo = el.querySelector('.vitra-scenery-halo');
+      if (halo) halo.classList.toggle('vitra-scenery-halo-crescent', moon === 'crescent');
+    }
+    motionGuard.observe(el);
+    _register(el, options);
+  };
 
   const mount = (target, options = {}) => {
     const el = _resolve(target, 'Scenery');
@@ -1462,46 +1645,81 @@ const scenery = (() => {
     if (!el.matches(SELECTOR)) {
       el.classList.add(options.inline ? 'vitra-scenery-inline' : 'vitra-scenery');
     }
-    // Purely decorative: keep it out of the accessibility tree
-    el.setAttribute('aria-hidden', 'true');
+    // Purely decorative: keep it out of the accessibility tree. A content
+    // host (.vitra-scenery-host) contains real copy, so only its layers are
+    // hidden from assistive tech, never the host itself. An inline root
+    // that already holds copy and no layers is promoted to a host, so the
+    // copy is never hidden or clipped by a strict absolute overlay.
+    let host = el.classList.contains('vitra-scenery-host');
+    const hasLayers = !!el.querySelector(LAYER_SEL);
+    const hasContent = [...el.children].some(c => !c.matches('[class^="vitra-scenery-"]'));
+    if (!hasLayers && hasContent && el.classList.contains('vitra-scenery-inline') && !host) {
+      el.classList.add('vitra-scenery-host');
+      host = true;
+    }
+    if (!host && !hasContent) el.setAttribute('aria-hidden', 'true');
 
-    // Never touch a scene that already has (hand-written) layers
-    if (el.children.length === 0) {
+    // Never touch a scene that already has (hand-written) layers. A
+    // content host may already have copy children and still need its
+    // landscape injected, so test for layers, not for any child.
+    if (!hasLayers && (host || !hasContent)) {
       LAYERS.forEach(name => {
         const layer = document.createElement('div');
         layer.className = `vitra-scenery-${name}`;
+        if (host) layer.setAttribute('aria-hidden', 'true');
         el.appendChild(layer);
       });
       _mounted.push(el);
+    } else if (host) {
+      el.querySelectorAll(LAYER_SEL).forEach(layer => layer.setAttribute('aria-hidden', 'true'));
     }
 
-    motionGuard.observe(el);
-
-    const moon = options.moon || el.dataset.vitraMoon;
-    if (moon) {
-      const halo = el.querySelector('.vitra-scenery-halo');
-      if (halo) halo.classList.toggle('vitra-scenery-halo-crescent', moon === 'crescent');
-    }
-
+    _attach(el, options);
     return el;
   };
 
-  const init = () => {
+  const init = (options = {}) => {
+    const hasOpts = !!(options && typeof options === 'object' &&
+      (options.drift !== undefined || options.interval !== undefined));
+    if (hasOpts) {
+      if (options.drift !== undefined) _opts.drift = AVAILABLE.includes(options.drift) ? options.drift : 'auto';
+      if (Number(options.interval) > 0) _opts.interval = Math.max(16, Number(options.interval));
+      // Re-register existing scenes when init() is called again with new
+      // options, so sites can switch drift mode at runtime.
+      if (_scenes.size || document.querySelector('.vitra-scenery-static')) {
+        _stopTimer();
+        document.querySelectorAll(SELECTOR).forEach(el => _register(el, options));
+      }
+    }
     let count = 0;
     document.querySelectorAll(SELECTOR).forEach(el => {
-      if (el.children.length === 0) {
-        mount(el);
+      if (!el.querySelector(LAYER_SEL)) {
+        mount(el, options);
         count++;
+      } else if (!_scenes.has(el) && !el.classList.contains('vitra-scenery-static')) {
+        _attach(el, options);
       }
     });
     return count;
   };
 
   const destroy = () => {
+    _stopTimer();
+    _unbind();
+    _scenes.forEach((rec, el) => {
+      rec.layers.forEach(layer => { if (layer.own) layer.el.style.transform = ''; });
+      el.classList.remove('vitra-scenery-driven');
+      motionGuard.unobserve(el);
+    });
+    _scenes.clear();
+    _static.forEach(el => el.classList.remove('vitra-scenery-static'));
+    _static.clear();
     _mounted.forEach(el => {
-      el.querySelectorAll(':scope > [class^="vitra-scenery-"]').forEach(layer => layer.remove());
+      el.querySelectorAll(LAYER_SEL).forEach(layer => layer.remove());
+      if (!el.classList.contains('vitra-scenery-host')) el.removeAttribute('aria-hidden');
     });
     _mounted = [];
+    _opts = { drift: 'auto', interval: 50 };
   };
 
   return { init, mount, destroy };
@@ -1522,22 +1740,54 @@ const motionGuard = (() => {
 
   let _observer = null;
   let initialized = false;
+  let _listening = false;
+  const _observed = new Set();
+  const _visible = new WeakMap();
+  const _pending = new Set();
 
-  let _seen = new WeakSet();
+  // Paused if the document is hidden or the observer last reported it out
+  // of view. Undefined visibility (before the first callback) plays.
+  const _apply = (el) => {
+    const on = document.hidden || _visible.get(el) === false;
+    el.classList.toggle(PAUSED_CLASS, on);
+  };
 
-  // Observe one element (e.g. a scene mounted after init); no-op before init
+  const _onVisibility = () => {
+    _observed.forEach(el => {
+      if (!el.isConnected) { unobserve(el); return; }
+      _apply(el);
+    });
+    if (!document.hidden) _pending.forEach(el => { if (el.isConnected) observe(el); });
+  };
+
   const observe = (el) => {
-    if (!_observer || _seen.has(el)) return;
-    _seen.add(el);
+    if (!el || typeof el !== 'object' || _observed.has(el)) return;
+    if (!_observer) {
+      // Queued until init(): a scene mounted before the guard (or a
+      // particles.spawn() call before it) is still picked up, instead of
+      // animating unguarded forever.
+      _pending.add(el);
+      return;
+    }
+    _observed.add(el);
     _observer.observe(el);
+    if (document.hidden) el.classList.add(PAUSED_CLASS);
+  };
+
+  const unobserve = (el) => {
+    if (_observer && _observer.unobserve) _observer.unobserve(el);
+    _observed.delete(el);
+    _pending.delete(el);
+    _visible.delete(el);
+    el.classList.remove(PAUSED_CLASS);
+  };
+
+  const refresh = () => {
+    document.querySelectorAll(SELECTOR).forEach(observe);
   };
 
   const init = () => {
     if (initialized) return;
-
-    // Reduced-motion already collapses these animations via CSS;
-    // nothing to pause, so skip setting up the observer entirely.
-    if (_reducedMotion()) return;
 
     if (!('IntersectionObserver' in window)) {
       console.warn('[Vitra MotionGuard] IntersectionObserver not supported');
@@ -1546,12 +1796,19 @@ const motionGuard = (() => {
 
     _observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        entry.target.classList.toggle(PAUSED_CLASS, !entry.isIntersecting);
+        _visible.set(entry.target, entry.isIntersecting);
+        _apply(entry.target);
       });
     }, { rootMargin: '50px' });
 
-    document.querySelectorAll(SELECTOR).forEach(observe);
     initialized = true;
+    document.querySelectorAll(SELECTOR).forEach(observe);
+    _pending.forEach(el => observe(el));
+    _pending.clear();
+    if (!_listening) {
+      document.addEventListener('visibilitychange', _onVisibility);
+      _listening = true;
+    }
   };
 
   const destroy = () => {
@@ -1559,14 +1816,20 @@ const motionGuard = (() => {
       _observer.disconnect();
       _observer = null;
     }
+    if (_listening) {
+      document.removeEventListener('visibilitychange', _onVisibility);
+      _listening = false;
+    }
+    _observed.forEach(el => el.classList.remove(PAUSED_CLASS));
     document.querySelectorAll(`.${PAUSED_CLASS}`).forEach(el => {
       el.classList.remove(PAUSED_CLASS);
     });
-    _seen = new WeakSet();
+    _observed.clear();
+    _pending.clear();
     initialized = false;
   };
 
-  return { init, observe, destroy };
+  return { init, observe, unobserve, refresh, destroy };
 })();
 
 // =========================================================================
@@ -1592,13 +1855,20 @@ const _parseDataConfig = () => {
   const t = config.theme;
   const p = config.particles;
   const r = config.reveal;
+  const sc = config.scenery;
+  // Glass performance switch: {"glass":"off"} (or false) turns every
+  // backdrop-filter into a solid theme surface, without touching markup.
+  if (config.glass === false || config.glass === 'off' || config.glass === 'solid') {
+    document.documentElement.dataset.vitraGlass = 'off';
+  }
   [
     ['theme', t, () => theme.init(typeof t === 'object' ? t : typeof t === 'string' ? { default: t } : {})],
     ['particles', p, () => (p === true ? particles.init() : typeof p === 'object' && particles.spawn(p.count || 10, p))],
     ['reveal', r, () => reveal.init(typeof r === 'object' ? r : {})],
+    ['scenery', sc !== false, () => scenery.init(typeof sc === 'object' ? sc : {})],
     // Default-on modules, in this order (scenery before the guard, which
     // observes the result); each is skipped when its key is false.
-    ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, scenery, motionGuard })
+    ...Object.entries({ toast, tooltip, drawer, dropdown, spotlight, motionGuard })
       .map(([k, m]) => [k, config[k] !== false, m.init])
   ].forEach(([k, on, f]) => {
     // One module failing to start must not keep the next ones from starting

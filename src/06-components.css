@@ -98,9 +98,12 @@
     box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-subtle);
   }
 
-  @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
+  /* Glass button: 90% theme tint, no backdrop-filter. Buttons are small
+     but each filter still costs a full backdrop pass; add .vitra-glass-blur
+     when the frosted look is wanted. */
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-btn-glass {
-      backdrop-filter: blur(var(--vitra-blur-sm));
+      background: var(--vitra-light-face), var(--vitra-navbar-bg);
     }
   }
 
@@ -659,10 +662,22 @@
     z-index: 100;
   }
 
-  @supports (backdrop-filter: blur(1px)) {
+  /* Default: a 90% theme-tinted surface, no backdrop-filter. A sticky
+     navbar sits over content that changes on every scroll frame (and over
+     any animated hero), so a blur there is recomputed continuously; at
+     90% opacity the blur was barely visible anyway. Opt back in with
+     .vitra-navbar-glass-blur when the backdrop is static and the frosted
+     look is wanted. */
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-navbar-glass {
+      background: var(--vitra-navbar-bg);
+    }
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .vitra-navbar-glass.vitra-navbar-glass-blur {
       background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
+      backdrop-filter: blur(var(--vitra-blur-sm));
     }
   }
 
@@ -680,9 +695,20 @@
                 text-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
   }
 
-  .vitra-navbar-brand:hover {
-    color: var(--vitra-color-accent);
-    text-shadow: 0 0 15px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 40%);
+  @media (hover: hover) {
+    .vitra-navbar-brand:hover {
+      color: var(--vitra-color-accent);
+      text-shadow: 0 0 15px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 40%);
+    }
+  }
+
+  .vitra-navbar-brand:focus-visible,
+  .vitra-navbar-link:focus-visible,
+  .vitra-burger:focus-visible,
+  .vitra-drawer-close:focus-visible,
+  .vitra-drawer-link:focus-visible {
+    outline: 2px solid var(--vitra-color-accent);
+    outline-offset: 2px;
   }
 
   /* --- NAVBAR LINKS --- */
@@ -699,8 +725,10 @@
     transition: color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-navbar-link:hover {
-    color: var(--vitra-color-accent);
+  @media (hover: hover) {
+    .vitra-navbar-link:hover {
+      color: var(--vitra-color-accent);
+    }
   }
 
   /* --- BURGER ICON (Mobile Menu Toggle) --- */
@@ -863,15 +891,16 @@
     }
   }
 
-  /* Drawer glass variant */
+  /* Drawer glass variant: same 90% tint as the navbar, no blur by default
+     (it is an overlay panel that should stay cheap while open over a
+     moving page); .vitra-glass-blur opts in. */
   .vitra-drawer-glass {
     background: var(--vitra-glass-bg-fallback);
   }
 
-  @supports (backdrop-filter: blur(4px)) {
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-drawer-glass {
-      background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
+      background: var(--vitra-navbar-bg);
     }
   }
 
@@ -964,8 +993,10 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-navbar,
     .vitra-drawer,
+    .vitra-drawer.open,
     .vitra-drawer-overlay {
-      transition: none;
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -983,11 +1014,11 @@
     position: fixed;
     inset: 0;
 
-    /* Radial gradient backdrop — more premium than flat black */
+    /* Radial gradient backdrop — more premium than flat black. No
+       backdrop-filter: dimming alone keeps the panel legible, while a
+       full-viewport blur behind an open modal is recomputed whenever the
+       page behind animates. */
     background: radial-gradient(ellipse at 50% 40%, rgb(0 0 0 / 45%), rgb(0 0 0 / 72%));
-
-    /* vitra-backdrop-ok: the dimming gradient above is already a readable backdrop without blur */
-    backdrop-filter: blur(4px);
 
     /* Ensure overlay appears above all content */
     z-index: 1000;
@@ -1043,9 +1074,6 @@
   /* --- MODAL CONTENT --- */
   .vitra-modal-content {
     background: hsl(var(--vitra-color-accent-h) 14% 5% / 96%);
-
-    /* vitra-backdrop-ok: the 96% opaque panel background is the fallback */
-    backdrop-filter: blur(var(--vitra-blur-xl));
     border: 1px solid hsl(var(--vitra-color-accent-h) 40% 70% / 10%);
     border-top-color: hsl(var(--vitra-color-accent-h) 40% 70% / 22%);
     border-radius: var(--vitra-radius-xl);
@@ -1234,8 +1262,13 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-modal-overlay,
     .vitra-modal,
-    .vitra-modal-content {
-      transition: none;
+    .vitra-modal-content,
+    .vitra-modal-overlay[open] .vitra-modal-content,
+    .vitra-modal-overlay.vitra-modal-open .vitra-modal-content,
+    .vitra-modal[open] .vitra-modal-content,
+    .vitra-modal.vitra-modal-open .vitra-modal-content {
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -1534,7 +1567,7 @@
     content: attr(data-tooltip);
     position: absolute;
     z-index: 9999;
-    background-color: var(--vitra-glass-bg-fallback);
+    background-color: var(--vitra-glass-bg-menu);
     color: var(--vitra-color-text-primary);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
@@ -1559,14 +1592,6 @@
     transition: opacity var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 visibility var(--vitra-duration-normal) var(--vitra-ease-luxury),
                  transform var(--vitra-duration-normal) var(--vitra-ease-luxury);
-    will-change: transform;
-  }
-
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-tooltip::before {
-      background-color: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
-    }
   }
 
   /* Visible state: keyboard focus anywhere inside, hover on pointer devices */
@@ -1594,6 +1619,7 @@
     .vitra-tooltip::before,
     .vitra-tooltip-js {
       transition: none;
+      will-change: auto;
     }
   }
 
@@ -1993,10 +2019,11 @@
   /* --- prefers-reduced-motion --- */
   @media (prefers-reduced-motion: reduce) {
     .vitra-progress-bar,
+    .vitra-progress-bar-striped.vitra-progress-bar-animated::after,
     .vitra-progress-bar-animated::after,
     .vitra-progress-indeterminate .vitra-progress-bar {
-      transition: none;
-      animation: none;
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -2019,7 +2046,7 @@
   }
 
   .vitra-toast {
-    background: var(--vitra-glass-bg-fallback);
+    background: var(--vitra-glass-bg-menu);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
     padding: var(--vitra-space-3) var(--vitra-space-4);
@@ -2093,11 +2120,10 @@
     }
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-toast {
-      background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
-    }
+  /* Opaque-enough menu surface; no backdrop-filter (blur was invisible
+     behind an 88-92% fill while still recompositing over animated pages). */
+  .vitra-toast {
+    background: var(--vitra-glass-bg-menu);
   }
 
   /* ============================================
@@ -2120,7 +2146,7 @@
     /* A long item wraps instead of widening the page (a closed menu is
        visibility: hidden, which still creates scrollable overflow). */
     max-width: calc(100vw - 2 * var(--vitra-space-4));
-    background: var(--vitra-glass-bg-fallback);
+    background: var(--vitra-glass-bg-menu);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
     box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
@@ -2189,14 +2215,6 @@
     outline-offset: -2px;
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-dropdown-menu,
-    .vitra-dropdown-menu[popover] {
-      background: var(--vitra-glass-bg-menu);
-      backdrop-filter: blur(var(--vitra-blur-lg));
-    }
-  }
-
   /* ============================================
       FORM VALIDATION (COMP-12)
       Input validation states and animations
@@ -2252,8 +2270,10 @@
     opacity: 0;
   }
 
-  .vitra-spotlight:hover::before {
-    opacity: 1;
+  @media (hover: hover) {
+    .vitra-spotlight:hover::before {
+      opacity: 1;
+    }
   }
 
   /* ============================================
@@ -2727,32 +2747,52 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-skeleton::after {
       content: none;
+      animation: none !important;
+      will-change: auto;
+    }
+
+    .vitra-skeleton-pulse {
+      animation: none !important;
+      will-change: auto;
     }
 
     .vitra-spinner {
-      animation: none;
+      animation: none !important;
       opacity: 0.5;
+      will-change: auto;
     }
 
-    .vitra-burger-line {
-      transition: none;
-    }
-
-    .vitra-toast {
-      transition: opacity var(--vitra-duration-fast) linear;
-    }
-
+    .vitra-burger-line,
+    .vitra-toast,
+    .vitra-toast.show,
     .vitra-dropdown-menu,
-    .vitra-dropdown-menu[popover] {
-      transition: opacity var(--vitra-duration-fast) linear;
+    .vitra-dropdown-menu[popover],
+    .vitra-dropdown.open .vitra-dropdown-menu,
+    .vitra-dropdown-menu[popover]:popover-open,
+    .vitra-progress-bar,
+    .vitra-toggle-label::before,
+    .vitra-tab,
+    .vitra-tab-panel {
+      transition: none !important;
     }
 
+    .vitra-dropdown.open .vitra-dropdown-menu,
+    .vitra-dropdown-menu[popover]:popover-open {
+      animation: none !important;
+    }
+
+    .vitra-input.vitra-input-invalid,
     .vitra-input-invalid {
-      animation: none;
+      animation: none !important;
+    }
+
+    .vitra-radio input[type="radio"]:checked::before,
+    .vitra-checkbox input[type="checkbox"]:checked::before {
+      animation: none !important;
     }
 
     .vitra-spotlight::before {
-      transition: none;
+      transition: none !important;
     }
   }
 

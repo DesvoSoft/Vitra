@@ -134,4 +134,23 @@ describe('Auto-init', () => {
     Vitra.toast.show('hi');
     expect(document.querySelectorAll('.vitra-toast-container').length).toBe(1);
   });
+
+  it('data-config {"glass":"off"} sets the global solid-glass attribute', async () => {
+    document.body.innerHTML = `<div data-config='{"glass": "off"}'></div>`;
+    try {
+      Vitra = await importVitra();
+      expect(document.documentElement.dataset.vitraGlass).toBe('off');
+    } finally {
+      delete document.documentElement.dataset.vitraGlass;
+    }
+  });
+
+  it('data-config scenery object selects the drift driver', async () => {
+    document.body.innerHTML = `<div data-config='{"scenery": {"drift": "css"}}'></div>
+      <div id="sc" class="vitra-scenery-inline"></div>`;
+    Vitra = await importVitra();
+    const el = document.getElementById('sc');
+    expect(el.children.length).toBe(8);
+    expect(el.classList.contains('vitra-scenery-driven')).toBe(false);
+  });
 });

@@ -256,9 +256,17 @@
                 opacity var(--vitra-duration-normal) var(--vitra-ease-luxury);
   }
 
-  a:hover {
-    color: var(--vitra-color-accent-hover);
-    opacity: 0.8;
+  @media (hover: hover) {
+    a:hover {
+      color: var(--vitra-color-accent-hover);
+      opacity: 0.8;
+    }
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--vitra-color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   .vitra-link {
@@ -279,7 +287,14 @@
     transition: transform var(--vitra-duration-normal) var(--vitra-ease-luxury);
   }
 
-  .vitra-link:hover::after {
+  @media (hover: hover) {
+    .vitra-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+  }
+
+  .vitra-link:focus-visible::after {
     transform: scaleX(1);
     transform-origin: bottom left;
   }
@@ -573,7 +588,10 @@
   :root {
     /* --- GLASS BLUR TOKENS --- */
 
-    /* Increased blur intensity for premium frosted feel */
+    /* Blur radii for the surfaces that do blur. (An audit showed the
+       fixed per-filter compositing cost dominates the kernel radius, so
+       the defaults stay as shipped; what changed in 2.0 is which
+       surfaces ask for a blur at all - see 06-components.css.) */
     --vitra-blur-sm: 12px;
     --vitra-blur-md: 24px;
     --vitra-blur-lg: 48px;
@@ -581,7 +599,17 @@
 
     /* --- GLASS BACKGROUND TOKENS --- */
     --vitra-glass-bg: hsl(0deg 0% 100% / 3%);
-    --vitra-glass-bg-fallback: var(--vitra-color-surface);
+
+    /* A genuinely opaque surface. --vitra-glass-bg is tuned to be blurred
+       (3-5% alpha); without a backdrop-filter it would be almost invisible,
+       so every unsupported / opted-out / solid path paints this instead. */
+    --vitra-glass-bg-solid: var(--vitra-color-bg);
+    --vitra-glass-bg-fallback: var(--vitra-glass-bg-solid);
+
+    /* Navbar glass: nearly opaque own surface (readable even with no blur)
+       plus a light 8px blur, instead of a 3% film with a 24px blur over
+       whatever hero is animating behind it. */
+    --vitra-navbar-bg: color-mix(in srgb, var(--vitra-color-bg) 90%, transparent);
 
     /* Floating menus (dropdowns) sit over arbitrary page content, not
        the controlled scenery/hero backdrop --vitra-glass-bg is tuned
@@ -652,6 +680,13 @@
     overflow-wrap: anywhere;
   }
 
+  /* Subtle glass variant - solid fallback; the blurred fill is set in the
+     @supports block below so it can follow the theme's --vitra-glass-bg. */
+  .vitra-glass-subtle {
+    background: var(--vitra-glass-bg-fallback);
+    border-color: var(--vitra-color-border);
+  }
+
   /* Enhanced glass effect using backdrop-filter */
 
   /* Glass Variants - with webkit prefix for Safari < 15 */
@@ -703,6 +738,7 @@
     }
 
     .vitra-glass-subtle {
+      background: var(--vitra-light-face), var(--vitra-glass-bg);
       backdrop-filter: blur(var(--vitra-blur-sm));
     }
   }
@@ -742,9 +778,11 @@
     background-repeat: no-repeat;
   }
 
-  /* Reflective Surface (Luxury addition) */
+  /* Reflective Surface (Luxury addition) - background-image only, so it
+     layers over the glass' own theme background instead of replacing it
+     (a white 1-5% wash erased the light themes' readable glass fill). */
   .vitra-glass-reflect {
-    background: linear-gradient(
+    background-image: linear-gradient(
       135deg,
       hsl(0deg 0% 100% / 5%) 0%,
       hsl(0deg 0% 100% / 1%) 50%,
@@ -752,11 +790,6 @@
     );
   }
 
-  /* Subtle glass variant - lighter blur and transparency */
-  .vitra-glass-subtle {
-    background: rgb(255 255 255 / 5%);
-    border-color: var(--vitra-color-border);
-  }
 }
 
 
@@ -814,6 +847,10 @@
   .vitra-motion-paused > .vitra-particle,
   .vitra-motion-paused > .vitra-particles-emoji {
     animation-play-state: paused;
+  }
+
+  .vitra-motion-paused > .vitra-particle {
+    will-change: auto;
   }
 
   /* --- PARTICLE ANIMATION --- */
@@ -985,6 +1022,7 @@
     .vitra-particles-emoji {
       /* Disable all animations */
       animation: none !important;
+      will-change: auto;
 
       /* Reduce visual complexity */
       opacity: 0.3;
@@ -1216,8 +1254,10 @@
     transition: box-shadow var(--vitra-duration-normal, 250ms) var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
   }
 
-  .vitra-hover-glow:hover {
-    box-shadow: var(--vitra-shadow-glow, 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%));
+  @media (hover: hover) {
+    .vitra-hover-glow:hover {
+      box-shadow: var(--vitra-shadow-glow, 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%));
+    }
   }
 
   .vitra-hover-glow:focus-visible {
@@ -1241,7 +1281,12 @@
     transition: width var(--vitra-duration-normal, 250ms) var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
   }
 
-  .vitra-hover-accent-line:hover::before,
+  @media (hover: hover) {
+    .vitra-hover-accent-line:hover::before {
+      width: 100%;
+    }
+  }
+
   .vitra-hover-accent-line:focus-visible::before {
     width: 100%;
   }
@@ -1486,57 +1531,8 @@
     animation: vitra-text-reveal 0.8s var(--vitra-ease-luxury) both;
   }
 
-  /* ============================================
-     HIGH CONTRAST SUPPORT
-     Accessibility: increase contrast for users who
-     prefer stronger visual distinctions
-     ============================================ */
-
-  @media (prefers-contrast: more) {
-    .vitra-glass,
-    .vitra-glass-subtle,
-    .vitra-glass-sm,
-    .vitra-glass-md,
-    .vitra-glass-lg,
-    .vitra-glass-xl,
-    .vitra-navbar-glass,
-    .vitra-drawer-glass {
-      background: var(--vitra-color-surface) !important;
-      backdrop-filter: none !important;
-      border-color: var(--vitra-color-border-hover) !important;
-    }
-
-    .vitra-gradient-text {
-      background: none !important;
-      color: var(--vitra-color-accent) !important;
-      background-clip: unset !important;
-    }
-
-    .vitra-border-glow::before {
-      animation: none !important;
-    }
-
-    .vitra-border-glow::after {
-      background: var(--vitra-color-bg) !important;
-    }
-
-    .vitra-glass::after {
-      display: none !important;
-    }
-
-    .vitra-text-secondary {
-      opacity: 1 !important;
-    }
-
-    .vitra-badge,
-    .vitra-badge-glass {
-      border: 2px solid currentcolor;
-    }
-
-    .vitra-btn-glass {
-      border-width: 2px;
-    }
-  }
+  /* High-contrast support lives in the utilities layer (cross-cutting
+     accessibility block) so it outranks glass, components and decor. */
 
   /* ============================================
      PREFERS REDUCED MOTION
@@ -1547,10 +1543,11 @@
     *,
     *::before,
     *::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      transition-delay: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
 
@@ -1559,6 +1556,7 @@
       opacity: 1 !important;
       transform: none !important;
       animation: none !important;
+      will-change: auto !important;
     }
 
     /* Cinematic animations */
@@ -1567,6 +1565,17 @@
     .vitra-aurora-layer {
       animation: none !important;
       opacity: 0.05 !important;
+      will-change: auto !important;
+    }
+
+    .vitra-border-glow::before {
+      animation: none !important;
+      will-change: auto !important;
+    }
+
+    .vitra-theme-transition::view-transition-old(root),
+    .vitra-theme-transition::view-transition-new(root) {
+      animation: none !important;
     }
 
     .vitra-text-reveal {
@@ -1646,6 +1655,11 @@
        1 = default, 0 = layers stay locked to their container. */
     --vitra-scenery-depth: 1;
 
+    /* Floor for the content-host variant (.vitra-scenery-host). Content
+       always grows the host past this floor; the floor only gives short
+       content a hero-sized stage. Set 0 to let content alone size it. */
+    --vitra-scenery-min-height: min(70svh, 36rem);
+
     /* --- SCENERY OPACITY TOKENS (atmospheric perspective) ---
        Dark-scheme defaults: ridges sit on a dark sky, so a
        lighter mist band read as haze without washing out. */
@@ -1721,6 +1735,50 @@
        scroll-depth offsets below are expressed in. */
     container-type: size;
     view-timeline: --vitra-scenery block;
+  }
+
+  /* Content-host variant: the scene element IS the hero section and holds
+     the copy. The overlay above is sized by its positioned host and clips
+     itself with contain: strict; putting content inside that box made size
+     containment ignore the content's height, so short viewports / 400% zoom
+     clipped the copy unless every page added its own min-height.
+     Here the host stays in flow, sizes to its content (min-height is only
+     a floor, never a ceiling), and keeps layout+paint containment without
+     size containment. The view timeline stays attached, so scroll depth
+     still works; cqh falls back to the small viewport because there is no
+     size container. */
+  .vitra-scenery-inline.vitra-scenery-host {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: flow-root;
+    overflow: clip;
+    contain: layout paint style;
+    container-type: normal;
+    isolation: isolate;
+    min-height: var(--vitra-scenery-min-height);
+  }
+
+  /* Content painted above the landscape: layers keep their own stacking
+     (halo is z-index 1), so direct children that are not layers are lifted
+     above it without touching the scene's internal order. */
+  .vitra-scenery-host > :not(
+    .vitra-scenery-sky,
+    .vitra-scenery-stars,
+    .vitra-scenery-clouds,
+    .vitra-scenery-halo,
+    .vitra-scenery-ridge-far,
+    .vitra-scenery-ridge-mid,
+    .vitra-scenery-ridge-near,
+    .vitra-scenery-grain
+  ) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .vitra-scenery-content {
+    position: relative;
+    z-index: 2;
   }
 
   /* --- SKY LAYER --- */
@@ -1905,11 +1963,10 @@
     visibility: hidden;
 
     /* The twinkle animation is declared with the visibility rules further
-       down, so a layer hidden by the theme does not animate. It is the ONLY
-       animation on this element's opacity: a second one on the same
-       property - an entrance fade was tried - makes Chromium run both on
-       the main thread: a style recalc on every frame, forever. */
-    will-change: opacity;
+       down, so a layer hidden by the theme does not animate (and does not
+       get will-change either: on light themes the layer is visibility:
+       hidden, and a permanent will-change still reserves a compositor
+       layer for nothing). */
   }
 
   /* Star plane: static. Two mask layers composited with "intersect" -
@@ -2027,11 +2084,13 @@
   :where(:root:not([data-theme])) .vitra-scenery-stars {
     visibility: visible;
     animation: vitra-scenery-twinkle 8s steps(4) infinite;
+    will-change: opacity;
   }
   @media (prefers-color-scheme: dark) {
     :where([data-theme="auto"]) .vitra-scenery-stars {
       visibility: visible;
       animation: vitra-scenery-twinkle 8s steps(4) infinite;
+      will-change: opacity;
     }
   }
   :where([data-theme="dark"], [data-theme="neon"], [data-theme="ocean"], [data-theme="emerald"]) .vitra-scenery-sky::before,
@@ -2640,6 +2699,64 @@
     }
   }
 
+  /* --- DRIVEN / STATIC DRIFT ---
+     Vitra.scenery advances the slow drift (clouds, far, mid) from JS at a
+     low cadence (20 Hz by default) and marks the root .vitra-scenery-driven.
+     The continuous CSS drift keyframes are removed for those layers so the
+     compositor only re-uploads their transform when JS writes it, instead of
+     compositing 200%-wide masked layers at every display refresh (240 Hz
+     screens included). Scroll depth stays on the `translate` property and is
+     re-declared below, so it keeps working on inline scenes in both modes.
+     data-vitra-scenery-drift="off" / .vitra-scenery-static is the CSS-only
+     static mode (no JS needed): drift stops, depth and the rest remain. */
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-driven > .vitra-scenery-ridge-mid,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > .vitra-scenery-ridge-mid,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-clouds,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-far,
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-mid {
+    animation: none;
+  }
+
+  /* Static modes do not move these layers, so they must not reserve
+     compositor layers either. Driven layers keep will-change: transform:
+     JS writes their transform 20 times a second and the promotion keeps
+     that a cheap compositor update rather than an invalidation/repaint. */
+  :is(.vitra-scenery, .vitra-scenery-inline).vitra-scenery-static > :is(.vitra-scenery-clouds, .vitra-scenery-ridge-far, .vitra-scenery-ridge-mid),
+  :is(.vitra-scenery, .vitra-scenery-inline)[data-vitra-scenery-drift="off"] > :is(.vitra-scenery-clouds, .vitra-scenery-ridge-far, .vitra-scenery-ridge-mid) {
+    will-change: auto;
+  }
+
+  @supports (animation-timeline: view()) {
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-clouds,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-clouds,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-clouds {
+      animation: vitra-scenery-depth-sky linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+      will-change: transform, translate;
+    }
+
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-ridge-far,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-ridge-far,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-far {
+      animation: vitra-scenery-depth-far linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+
+    .vitra-scenery-inline.vitra-scenery-driven > .vitra-scenery-ridge-mid,
+    .vitra-scenery-inline.vitra-scenery-static > .vitra-scenery-ridge-mid,
+    .vitra-scenery-inline[data-vitra-scenery-drift="off"] > .vitra-scenery-ridge-mid {
+      animation: vitra-scenery-depth-mid linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+  }
+
   /* --- PAUSE WHEN OFFSCREEN ---
      Vitra.motionGuard toggles this class on .vitra-scenery /
      .vitra-scenery-inline when the IntersectionObserver reports the
@@ -2660,34 +2777,45 @@
     animation-play-state: paused;
   }
 
+  /* A paused/offscreen scene keeps its layers only if something promotes
+     them; drop will-change so the compositor can release their textures
+     while the section is out of view, and re-promote on return. */
+  .vitra-scenery.vitra-motion-paused,
+  .vitra-scenery.vitra-motion-paused *,
+  .vitra-scenery.vitra-motion-paused *::before,
+  .vitra-scenery.vitra-motion-paused *::after,
+  .vitra-scenery-inline.vitra-motion-paused,
+  .vitra-scenery-inline.vitra-motion-paused *,
+  .vitra-scenery-inline.vitra-motion-paused *::before,
+  .vitra-scenery-inline.vitra-motion-paused *::after {
+    will-change: auto;
+  }
+
   /* --- ACCESSIBILITY: Reduced Motion --- */
 
   @media (prefers-reduced-motion: reduce) {
     .vitra-scenery,
-    .vitra-scenery-inline {
-      animation: none;
+    .vitra-scenery-inline,
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"],
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"]::before,
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"]::after {
+      animation: none !important;
+      will-change: auto !important;
     }
 
-    /* Selectors carry the container class so they also outrank the
-       scroll-depth rules above (same layer, higher specificity). */
-    :is(.vitra-scenery, .vitra-scenery-inline) > .vitra-scenery-halo,
-    .vitra-scenery-halo::after,
-    .vitra-scenery-grain::before {
-      animation: none;
-    }
-
-    /* No shimmer: the field holds at full brightness */
-    :is(.vitra-scenery, .vitra-scenery-inline) > .vitra-scenery-stars {
-      animation: none;
+    /* Depth (translate) and drift (transform) both stop; the crescent's own
+       rotate transform stays, so only the drifting carriers are reset. */
+    :is(.vitra-scenery, .vitra-scenery-inline) [class^="vitra-scenery-"] {
+      translate: none !important;
     }
 
     :is(.vitra-scenery, .vitra-scenery-inline) > :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near, .vitra-scenery-clouds) {
-      animation: none;
-      transform: none;
+      transform: none !important;
     }
 
+    /* No shimmer, no shooting star: the field holds at full brightness. */
     .vitra-scenery-sky::after {
-      animation: none;
+      animation: none !important;
       opacity: 0;
     }
   }
@@ -3116,9 +3244,12 @@
     box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-subtle);
   }
 
-  @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
+  /* Glass button: 90% theme tint, no backdrop-filter. Buttons are small
+     but each filter still costs a full backdrop pass; add .vitra-glass-blur
+     when the frosted look is wanted. */
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-btn-glass {
-      backdrop-filter: blur(var(--vitra-blur-sm));
+      background: var(--vitra-light-face), var(--vitra-navbar-bg);
     }
   }
 
@@ -3677,10 +3808,22 @@
     z-index: 100;
   }
 
-  @supports (backdrop-filter: blur(1px)) {
+  /* Default: a 90% theme-tinted surface, no backdrop-filter. A sticky
+     navbar sits over content that changes on every scroll frame (and over
+     any animated hero), so a blur there is recomputed continuously; at
+     90% opacity the blur was barely visible anyway. Opt back in with
+     .vitra-navbar-glass-blur when the backdrop is static and the frosted
+     look is wanted. */
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-navbar-glass {
+      background: var(--vitra-navbar-bg);
+    }
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .vitra-navbar-glass.vitra-navbar-glass-blur {
       background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
+      backdrop-filter: blur(var(--vitra-blur-sm));
     }
   }
 
@@ -3698,9 +3841,20 @@
                 text-shadow var(--vitra-duration-normal) var(--vitra-ease-luxury);
   }
 
-  .vitra-navbar-brand:hover {
-    color: var(--vitra-color-accent);
-    text-shadow: 0 0 15px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 40%);
+  @media (hover: hover) {
+    .vitra-navbar-brand:hover {
+      color: var(--vitra-color-accent);
+      text-shadow: 0 0 15px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 40%);
+    }
+  }
+
+  .vitra-navbar-brand:focus-visible,
+  .vitra-navbar-link:focus-visible,
+  .vitra-burger:focus-visible,
+  .vitra-drawer-close:focus-visible,
+  .vitra-drawer-link:focus-visible {
+    outline: 2px solid var(--vitra-color-accent);
+    outline-offset: 2px;
   }
 
   /* --- NAVBAR LINKS --- */
@@ -3717,8 +3871,10 @@
     transition: color var(--vitra-duration-fast) var(--vitra-ease-default);
   }
 
-  .vitra-navbar-link:hover {
-    color: var(--vitra-color-accent);
+  @media (hover: hover) {
+    .vitra-navbar-link:hover {
+      color: var(--vitra-color-accent);
+    }
   }
 
   /* --- BURGER ICON (Mobile Menu Toggle) --- */
@@ -3881,15 +4037,16 @@
     }
   }
 
-  /* Drawer glass variant */
+  /* Drawer glass variant: same 90% tint as the navbar, no blur by default
+     (it is an overlay panel that should stay cheap while open over a
+     moving page); .vitra-glass-blur opts in. */
   .vitra-drawer-glass {
     background: var(--vitra-glass-bg-fallback);
   }
 
-  @supports (backdrop-filter: blur(4px)) {
+  @supports (color: color-mix(in srgb, currentcolor, transparent)) {
     .vitra-drawer-glass {
-      background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
+      background: var(--vitra-navbar-bg);
     }
   }
 
@@ -3982,8 +4139,10 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-navbar,
     .vitra-drawer,
+    .vitra-drawer.open,
     .vitra-drawer-overlay {
-      transition: none;
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -4001,11 +4160,11 @@
     position: fixed;
     inset: 0;
 
-    /* Radial gradient backdrop — more premium than flat black */
+    /* Radial gradient backdrop — more premium than flat black. No
+       backdrop-filter: dimming alone keeps the panel legible, while a
+       full-viewport blur behind an open modal is recomputed whenever the
+       page behind animates. */
     background: radial-gradient(ellipse at 50% 40%, rgb(0 0 0 / 45%), rgb(0 0 0 / 72%));
-
-    /* vitra-backdrop-ok: the dimming gradient above is already a readable backdrop without blur */
-    backdrop-filter: blur(4px);
 
     /* Ensure overlay appears above all content */
     z-index: 1000;
@@ -4061,9 +4220,6 @@
   /* --- MODAL CONTENT --- */
   .vitra-modal-content {
     background: hsl(var(--vitra-color-accent-h) 14% 5% / 96%);
-
-    /* vitra-backdrop-ok: the 96% opaque panel background is the fallback */
-    backdrop-filter: blur(var(--vitra-blur-xl));
     border: 1px solid hsl(var(--vitra-color-accent-h) 40% 70% / 10%);
     border-top-color: hsl(var(--vitra-color-accent-h) 40% 70% / 22%);
     border-radius: var(--vitra-radius-xl);
@@ -4257,8 +4413,13 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-modal-overlay,
     .vitra-modal,
-    .vitra-modal-content {
-      transition: none;
+    .vitra-modal-content,
+    .vitra-modal-overlay[open] .vitra-modal-content,
+    .vitra-modal-overlay.vitra-modal-open .vitra-modal-content,
+    .vitra-modal[open] .vitra-modal-content,
+    .vitra-modal.vitra-modal-open .vitra-modal-content {
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -4557,7 +4718,7 @@
     content: attr(data-tooltip);
     position: absolute;
     z-index: 9999;
-    background-color: var(--vitra-glass-bg-fallback);
+    background-color: var(--vitra-glass-bg-menu);
     color: var(--vitra-color-text-primary);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
@@ -4582,14 +4743,6 @@
     transition: opacity var(--vitra-duration-normal) var(--vitra-ease-luxury),
                 visibility var(--vitra-duration-normal) var(--vitra-ease-luxury),
                  transform var(--vitra-duration-normal) var(--vitra-ease-luxury);
-    will-change: transform;
-  }
-
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-tooltip::before {
-      background-color: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
-    }
   }
 
   /* Visible state: keyboard focus anywhere inside, hover on pointer devices */
@@ -4617,6 +4770,7 @@
     .vitra-tooltip::before,
     .vitra-tooltip-js {
       transition: none;
+      will-change: auto;
     }
   }
 
@@ -5016,10 +5170,11 @@
   /* --- prefers-reduced-motion --- */
   @media (prefers-reduced-motion: reduce) {
     .vitra-progress-bar,
+    .vitra-progress-bar-striped.vitra-progress-bar-animated::after,
     .vitra-progress-bar-animated::after,
     .vitra-progress-indeterminate .vitra-progress-bar {
-      transition: none;
-      animation: none;
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -5042,7 +5197,7 @@
   }
 
   .vitra-toast {
-    background: var(--vitra-glass-bg-fallback);
+    background: var(--vitra-glass-bg-menu);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
     padding: var(--vitra-space-3) var(--vitra-space-4);
@@ -5116,11 +5271,10 @@
     }
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-toast {
-      background: var(--vitra-glass-bg);
-      backdrop-filter: blur(var(--vitra-blur-md));
-    }
+  /* Opaque-enough menu surface; no backdrop-filter (blur was invisible
+     behind an 88-92% fill while still recompositing over animated pages). */
+  .vitra-toast {
+    background: var(--vitra-glass-bg-menu);
   }
 
   /* ============================================
@@ -5143,7 +5297,7 @@
     /* A long item wraps instead of widening the page (a closed menu is
        visibility: hidden, which still creates scrollable overflow). */
     max-width: calc(100vw - 2 * var(--vitra-space-4));
-    background: var(--vitra-glass-bg-fallback);
+    background: var(--vitra-glass-bg-menu);
     border: 1px solid var(--vitra-color-border);
     border-radius: var(--vitra-radius-md);
     box-shadow: inset 0 1px 0 var(--vitra-light-edge), var(--vitra-shadow-elevated);
@@ -5212,14 +5366,6 @@
     outline-offset: -2px;
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    .vitra-dropdown-menu,
-    .vitra-dropdown-menu[popover] {
-      background: var(--vitra-glass-bg-menu);
-      backdrop-filter: blur(var(--vitra-blur-lg));
-    }
-  }
-
   /* ============================================
       FORM VALIDATION (COMP-12)
       Input validation states and animations
@@ -5275,8 +5421,10 @@
     opacity: 0;
   }
 
-  .vitra-spotlight:hover::before {
-    opacity: 1;
+  @media (hover: hover) {
+    .vitra-spotlight:hover::before {
+      opacity: 1;
+    }
   }
 
   /* ============================================
@@ -5750,32 +5898,52 @@
   @media (prefers-reduced-motion: reduce) {
     .vitra-skeleton::after {
       content: none;
+      animation: none !important;
+      will-change: auto;
+    }
+
+    .vitra-skeleton-pulse {
+      animation: none !important;
+      will-change: auto;
     }
 
     .vitra-spinner {
-      animation: none;
+      animation: none !important;
       opacity: 0.5;
+      will-change: auto;
     }
 
-    .vitra-burger-line {
-      transition: none;
-    }
-
-    .vitra-toast {
-      transition: opacity var(--vitra-duration-fast) linear;
-    }
-
+    .vitra-burger-line,
+    .vitra-toast,
+    .vitra-toast.show,
     .vitra-dropdown-menu,
-    .vitra-dropdown-menu[popover] {
-      transition: opacity var(--vitra-duration-fast) linear;
+    .vitra-dropdown-menu[popover],
+    .vitra-dropdown.open .vitra-dropdown-menu,
+    .vitra-dropdown-menu[popover]:popover-open,
+    .vitra-progress-bar,
+    .vitra-toggle-label::before,
+    .vitra-tab,
+    .vitra-tab-panel {
+      transition: none !important;
     }
 
+    .vitra-dropdown.open .vitra-dropdown-menu,
+    .vitra-dropdown-menu[popover]:popover-open {
+      animation: none !important;
+    }
+
+    .vitra-input.vitra-input-invalid,
     .vitra-input-invalid {
-      animation: none;
+      animation: none !important;
+    }
+
+    .vitra-radio input[type="radio"]:checked::before,
+    .vitra-checkbox input[type="checkbox"]:checked::before {
+      animation: none !important;
     }
 
     .vitra-spotlight::before {
-      transition: none;
+      transition: none !important;
     }
   }
 
@@ -6475,6 +6643,295 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 500px;
   }
+
+  /* ============================================
+     CROSS-CUTTING ACCESSIBILITY & PERFORMANCE
+     Lives in the utilities layer so it outranks the glass, motion,
+     components and shaders layers without adding !important wars inside
+     them. Keep colour values token-driven; print tokens are the one
+     deliberate exception (paper is light even when the screen is dark).
+     ============================================ */
+
+  /* Solid glass: individual opt-in (.vitra-glass-solid on any glass
+     surface) or global (html[data-vitra-glass="off"], also set by
+     data-config {"glass":"off"}). Same surface, no backdrop-filter. */
+  html[data-vitra-glass="off"] :is(
+    .vitra-glass, .vitra-btn-glass, .vitra-card-glass, .vitra-input-glass,
+    .vitra-badge-glass, .vitra-alert-glass, .vitra-table-glass,
+    .vitra-navbar-glass, .vitra-drawer-glass, .vitra-toast,
+    .vitra-dropdown-menu, .vitra-tooltip::before, .vitra-modal-content
+  ),
+  .vitra-glass-solid {
+    background: var(--vitra-light-face), var(--vitra-glass-bg-solid) !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-vitra-glass="off"] :is(.vitra-modal-overlay, .vitra-modal) {
+    backdrop-filter: none !important;
+  }
+
+  /* Opt-in blur for surfaces that are solid-tinted by default (drawer,
+     button, navbar, toast, dropdown, tooltip): restores the translucent
+     glass fill and adds the blur. Kept inside @supports so a browser
+     without backdrop-filter simply stays solid. */
+  @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
+    .vitra-glass-blur {
+      background: var(--vitra-light-face), var(--vitra-glass-bg);
+      backdrop-filter: blur(var(--vitra-blur-md));
+    }
+  }
+
+  /* Users asking for less transparency get the solid surfaces too;
+     this is the OS-level equivalent of data-vitra-glass="off". */
+  @media (prefers-reduced-transparency: reduce) {
+    :is(
+      .vitra-glass, .vitra-btn-glass, .vitra-card-glass, .vitra-input-glass,
+      .vitra-badge-glass, .vitra-alert-glass, .vitra-table-glass,
+      .vitra-navbar-glass, .vitra-drawer-glass, .vitra-toast,
+      .vitra-dropdown-menu, .vitra-tooltip::before, .vitra-modal-content
+    ) {
+      background: var(--vitra-light-face), var(--vitra-glass-bg-solid) !important;
+      backdrop-filter: none !important;
+    }
+
+    :is(.vitra-modal-overlay, .vitra-modal) {
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* High contrast: stronger text/border tokens, opaque surfaces, no blur,
+     3px focus rings. */
+  @media (prefers-contrast: more) {
+    :root {
+      --vitra-color-text-secondary: var(--vitra-color-text-primary);
+      --vitra-color-text-tertiary: var(--vitra-color-text-primary);
+      --vitra-color-border-control: var(--vitra-color-text-primary);
+    }
+
+    :is(
+      .vitra-glass, .vitra-btn-glass, .vitra-card-glass, .vitra-input-glass,
+      .vitra-badge-glass, .vitra-alert-glass, .vitra-table-glass,
+      .vitra-navbar-glass, .vitra-drawer-glass, .vitra-toast,
+      .vitra-dropdown-menu, .vitra-tooltip::before, .vitra-modal-content
+    ) {
+      background: var(--vitra-color-bg) !important;
+      border-color: var(--vitra-color-text-primary) !important;
+      backdrop-filter: none !important;
+    }
+
+    :is(.vitra-modal-overlay, .vitra-modal) {
+      backdrop-filter: none !important;
+    }
+
+    :is(.vitra-glass, .vitra-card-glass)::after,
+    .vitra-noise-overlay {
+      display: none !important;
+    }
+
+    .vitra-gradient-text {
+      background: none !important;
+      color: var(--vitra-color-accent) !important;
+      background-clip: unset !important;
+      -webkit-background-clip: unset !important;
+    }
+
+    .vitra-border-glow::before {
+      animation: none !important;
+    }
+
+    .vitra-border-glow::after {
+      background: var(--vitra-color-bg) !important;
+    }
+
+    :is(.vitra-badge, .vitra-badge-glass, .vitra-btn, .vitra-btn-glass) {
+      border-width: 2px !important;
+    }
+
+    :focus-visible {
+      outline-width: 3px !important;
+    }
+  }
+
+  /* No JavaScript: the mobile menu button has nothing to drive it, so
+     show the regular link row wrapped in its place instead of a dead
+     burger that hides the only navigation. */
+  @media (scripting: none) {
+    .vitra-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  @media (scripting: none) and (width <= 768px) {
+    .vitra-navbar {
+      flex-wrap: wrap;
+    }
+
+    .vitra-navbar-links {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .vitra-burger {
+      display: none;
+    }
+  }
+
+  /* Forced colours: inputs relied on a translucent box-shadow for focus,
+     which the forced palette removes; give them a real outline and keep
+     icon-only controls visible. */
+  @media (forced-colors: active) {
+    .vitra-input:focus,
+    .vitra-input:focus-visible {
+      outline: 2px solid;
+      outline-offset: 1px;
+    }
+
+    .vitra-btn,
+    .vitra-badge,
+    .vitra-badge-glass,
+    .vitra-toggle-label::before,
+    .vitra-modal-content,
+    .vitra-dropdown-menu,
+    .vitra-toast,
+    .vitra-drawer {
+      border: 1px solid ButtonText;
+    }
+
+    .vitra-burger-line {
+      background-color: CanvasText;
+    }
+
+    .vitra-progress,
+    .vitra-progress-bar {
+      border: 1px solid CanvasText;
+    }
+
+    .vitra-avatar[data-status]::after,
+    .vitra-badge-dot::before {
+      outline: 1px solid CanvasText;
+    }
+  }
+
+  /* Print: never print a half-revealed page, never print a dark page's
+     white text on white paper, stop every loop, and flatten blurred
+     surfaces. Scenery layers are decorative; a content host keeps its
+     copy and loses only its landscape. */
+  @media print {
+    :root {
+      color-scheme: light;
+
+      /* vitra-literal-ok: paper is light regardless of the screen theme */
+      --vitra-color-bg: #fff;
+      --vitra-color-surface: #f3f4f6;
+      --vitra-color-surface-hover: #e5e7eb;
+      --vitra-color-text-primary: #111827;
+      --vitra-color-text-secondary: #374151;
+      --vitra-color-text-tertiary: #4b5563;
+      --vitra-color-text-inverse: #fff;
+      --vitra-color-border: #9ca3af;
+      --vitra-color-border-hover: #4b5563;
+      --vitra-color-border-control: #374151;
+      --vitra-glass-bg-solid: #fff;
+      --vitra-light-face-a: 0%;
+      --vitra-light-edge-a: 0%;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      background: var(--vitra-color-bg) !important;
+      color: var(--vitra-color-text-primary) !important;
+    }
+
+    :is(.vitra-reveal, [class*="vitra-scroll-reveal"], .vitra-text-reveal) {
+      opacity: 1 !important;
+      transform: none !important;
+      will-change: auto !important;
+    }
+
+    .vitra-cv-auto {
+      content-visibility: visible !important;
+    }
+
+    :is(
+      .vitra-scenery,
+      .vitra-scenery-inline > [class^="vitra-scenery-"],
+      .vitra-aurora-bg,
+      .vitra-noise-overlay,
+      .vitra-toast-container,
+      .vitra-drawer-overlay,
+      .vitra-particle,
+      .vitra-particles-emoji,
+      .vitra-atmosphere
+    ) {
+      display: none !important;
+    }
+
+    .vitra-spotlight::before {
+      display: none !important;
+    }
+
+    .vitra-navbar {
+      position: static !important;
+    }
+
+    :is(
+      .vitra-glass, .vitra-btn-glass, .vitra-card-glass, .vitra-input-glass,
+      .vitra-badge-glass, .vitra-alert-glass, .vitra-table-glass,
+      .vitra-navbar-glass, .vitra-drawer-glass, .vitra-toast,
+      .vitra-dropdown-menu, .vitra-tooltip::before, .vitra-modal-content
+    ) {
+      background: var(--vitra-color-bg) !important;
+      color: var(--vitra-color-text-primary) !important;
+      border-color: var(--vitra-color-border) !important;
+      backdrop-filter: none !important;
+    }
+
+    :is(.vitra-modal-overlay, .vitra-modal) {
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* Escape hatch for sites that inject their own JS-driven motion: setting
+     html[data-vitra-motion="off"] pauses every observed Vitra loop through
+     the same class motionGuard uses, and stops the scenery drift script. */
+  html[data-vitra-motion="off"] :is(
+    .vitra-aurora-bg, .vitra-aurora-layer, .vitra-border-glow, .vitra-scenery,
+    .vitra-scenery-inline, .vitra-spinner, .vitra-skeleton,
+    .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate,
+    [data-vitra-particles]
+  ) {
+    animation-play-state: paused !important;
+  }
+
+  html[data-vitra-motion="off"] :is(
+    .vitra-aurora-bg, .vitra-aurora-layer, .vitra-border-glow, .vitra-scenery,
+    .vitra-scenery-inline, .vitra-spinner, .vitra-skeleton,
+    .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate,
+    [data-vitra-particles]
+  )::before,
+  html[data-vitra-motion="off"] :is(
+    .vitra-aurora-bg, .vitra-aurora-layer, .vitra-border-glow, .vitra-scenery,
+    .vitra-scenery-inline, .vitra-spinner, .vitra-skeleton,
+    .vitra-progress-bar-animated, .vitra-progress-ring-indeterminate,
+    [data-vitra-particles]
+  )::after,
+  html[data-vitra-motion="off"] .vitra-scenery *,
+  html[data-vitra-motion="off"] .vitra-scenery *::before,
+  html[data-vitra-motion="off"] .vitra-scenery *::after,
+  html[data-vitra-motion="off"] .vitra-scenery-inline *,
+  html[data-vitra-motion="off"] .vitra-scenery-inline *::before,
+  html[data-vitra-motion="off"] .vitra-scenery-inline *::after,
+  html[data-vitra-motion="off"] .vitra-motion-paused > * {
+    animation-play-state: paused !important;
+  }
 }
 
 
@@ -6708,37 +7165,43 @@
     }
   }
 
-  .vitra-scroll-reveal {
-    animation: vitra-scroll-fade-up 1s var(--vitra-ease-luxury) both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+  /* Only hide/animate when scroll-driven timelines exist. Without this
+     guard an old browser ignores animation-timeline, keeps the time-based
+     animation, and plays a one-shot load fade instead of leaving the
+     content plainly visible. */
+  @supports (animation-timeline: view()) {
+    .vitra-scroll-reveal {
+      animation: vitra-scroll-fade-up 1s var(--vitra-ease-luxury) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-left {
-    animation-name: vitra-scroll-fade-left;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+    .vitra-scroll-reveal-left {
+      animation-name: vitra-scroll-fade-left;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-right {
-    animation-name: vitra-scroll-fade-right;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-  }
+    .vitra-scroll-reveal-right {
+      animation-name: vitra-scroll-fade-right;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
 
-  .vitra-scroll-reveal-scale {
-    animation-name: vitra-scroll-scale;
-    animation-duration: 1s;
-    animation-timing-function: var(--vitra-ease-luxury);
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
+    .vitra-scroll-reveal-scale {
+      animation-name: vitra-scroll-scale;
+      animation-duration: 1s;
+      animation-timing-function: var(--vitra-ease-luxury);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
   }
 
   /* ============================================
@@ -6757,6 +7220,10 @@
     .vitra-scroll-reveal-scale {
       animation: none !important;
       transition: none !important;
+    }
+
+    .vitra-progress-ring-indeterminate::before {
+      will-change: auto;
     }
 
     .vitra-noise-overlay {

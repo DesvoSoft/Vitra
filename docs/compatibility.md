@@ -16,6 +16,10 @@ Complete browser support matrix and fallback strategies for the Vitra CSS Framew
 | **CSS Variables** | 49+ ✅ | 31+ ✅ | 9.1+ ✅ | 15+ ✅ | 36+ ✅ | ❌ |
 | **prefers-reduced-motion** | 74+ ✅ | 63+ ✅ | 10.1+ ✅ | 79+ ✅ | 62+ ✅ | ❌ |
 | **prefers-color-scheme** | 76+ ✅ | 67+ ✅ | 12.1+ ✅ | 79+ ✅ | 63+ ✅ | ❌ |
+| **prefers-contrast** | 96+ ✅ | 101+ ✅ | 14.1+ ✅ | 96+ ✅ | 82+ ✅ | ❌ |
+| **prefers-reduced-transparency** | 118+ ✅ | ❌ (ignored, blur stays) | 18+ ✅ | 118+ ✅ | 104+ ✅ | ❌ |
+| **@media (scripting: none)** | 120+ ✅ | 113+ ✅ | 17+ ✅ | 120+ ✅ | 106+ ✅ | ❌ |
+| **@media (forced-colors: active)** | 89+ ✅ | 89+ ✅ | ❌ (ignored) | 79+ ✅ | 75+ ✅ | ❌ |
 | **IntersectionObserver** | 51+ ✅ | 55+ ✅ | 12.1+ ✅ | 15+ ✅ | 38+ ✅ | ❌ |
 | **ES Modules (JS)** | 61+ ✅ | 60+ ✅ | 10.1+ ✅ | 16+ ✅ | 48+ ✅ | ❌ |
 | **@container Queries** | 105+ ✅ | 110+ ✅ | 16+ ✅ | 105+ ✅ | 91+ ✅ | ❌ |

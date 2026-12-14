@@ -229,7 +229,9 @@ Each theme defines the following `--vitra-*` properties:
 | `--vitra-color-text-tertiary` | Tertiary/disabled text | ✅ All themes |
 | `--vitra-color-text-inverse` | Text on accent backgrounds | ✅ All themes |
 | `--vitra-shadow-*` | Shadow levels | ✅ Dark/light, ⚠️ decorative (fallback to dark) |
-| `--vitra-glass-bg` | Glass background | ✅ All themes |
+| `--vitra-glass-bg` | Glass background (3-5% alpha; only used when a blur is active) | All themes |
+| `--vitra-glass-bg-solid` | Opaque glass fallback / solid mode (`data-vitra-glass="off"`, `prefers-reduced-transparency`, `.vitra-glass-solid`) | Defaults to `--vitra-color-bg`; theme it for a different solid tint |
+| `--vitra-navbar-bg` | 90% navbar/drawer surface used without a backdrop-filter | Color-mix of `--vitra-color-bg` + transparent; follows every theme |
 | `--vitra-color-accent-h` | Accent hue | ✅ Decorative themes override |
 | `--vitra-color-accent-s` | Accent saturation | ✅ Decorative themes override |
 | `--vitra-color-accent-l` | Accent lightness | ✅ Decorative themes override |
@@ -421,6 +423,8 @@ html[data-theme="brand-light"] {
   --vitra-key-shift: -10%;
 }
 ```
+
+**Glass tokens.** `--vitra-glass-bg` is the translucent blurred fill (3-5% alpha in the dark themes, 65-70% in light/pastel). The opaque fallback used by `@supports not (backdrop-filter)`, `.vitra-glass-solid`, `prefers-reduced-contrast` and `prefers-reduced-transparency` is `--vitra-glass-bg-solid`, which defaults to the theme's `--vitra-color-bg`; override it in a custom theme if solid glass panels need a different surface than the page. **Contrast tokens:** `--vitra-color-text-secondary` and `--vitra-color-text-tertiary` must each reach 4.5:1 on the theme background (under `prefers-contrast: more` Vitra maps both to `--vitra-color-text-primary`), and `--vitra-color-border-control` must reach 3:1 against the surfaces it borders.
 
 **Note:** Custom themes are not included in `Vitra.theme.getValidThemes()` unless you modify the `VALID_THEMES` array in `vitra.js`.
 

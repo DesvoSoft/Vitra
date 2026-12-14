@@ -33,6 +33,11 @@ Vitra gets one look: a light model shared by every surface. In exchange, the eff
 
 - **Light model tokens**: `--vitra-light`, `--vitra-light-edge-a` and `--vitra-light-face-a` (inputs a theme tunes), `--vitra-light-edge`, `--vitra-light-face` and `--vitra-shade` (results components read), plus `--vitra-key-face` and `--vitra-key-shift` for accent-filled buttons: the face gradient and the gradient variant always move the fill away from the label colour, so they can only add contrast. The `light` and `pastel` themes set them for a light scheme; a custom light theme should do the same (see `docs/themes.md`).
 - **`.vitra-atmosphere`**: a static ambient backdrop, three radial washes of the accent hue, no animation.
+- **`.vitra-scenery-host`**: content-host variant for `.vitra-scenery-inline` when the hero copy lives *inside* the scene. It stays in normal flow, sizes to its copy (`--vitra-scenery-min-height` is only a floor), keeps `contain: layout paint style` without size containment, uses `overflow: clip` and lifts direct non-layer children above the halo. `aria-hidden` is only set on the decorative layers, never on the host.
+- **Low-frequency scenery drift**: `Vitra.scenery` now drives clouds / far / mid drift from JS at 20 Hz by default (`.vitra-scenery-driven`, `translateX(...) skew(0.3deg)`, same durations and speed/portrait rules) and removes the continuous CSS drift keyframes while keeping scroll-depth on `translate`. Modes: `data-vitra-scenery-drift="auto"|"js"|"css"|"off"`, `.vitra-scenery-static`, `data-config {"scenery":{"drift","interval"}}`, `Vitra.scenery.init({ drift, interval })`. Switching at runtime captures the CSS animation's current time; pause/reduced-motion/hidden-tab/`html[data-vitra-motion="off"]` freeze the clock without jumping. CSS-only pages keep the keyframes.
+- **Glass budget**: `--vitra-glass-bg-solid` (opaque solid surface, `--vitra-glass-bg-fallback` now points to it), `--vitra-navbar-bg` (90% theme tint for navbar/drawer), `.vitra-glass-solid`, `.vitra-navbar-glass-blur`, `.vitra-glass-blur`, `html[data-vitra-glass="off"]` (also `data-config {"glass":"off"|"glass":false}`), and automatic solid surfaces under `prefers-reduced-transparency: reduce`.
+- **`Vitra.motionGuard.unobserve(el)` and `refresh()`**, queueing `observe()` calls made before `init()`, pause while `document.hidden`, and `html[data-vitra-motion="off"]` as a CSS/JS escape hatch for site-injected motion.
+- **Print and accessibility blocks**: `@media print` (reveals visible, scenery/decor hidden, glass flattened, light paper tokens), `prefers-contrast: more` now uses opaque surfaces, primary text tokens, 2px control borders and 3px focus rings; `forced-colors: active` gives focused inputs an outline and keeps icon controls visible; `@media (scripting: none)` shows reveals and the mobile navbar link row instead of a dead burger. Focus rings added for navbar brand/links, burger, drawer close/links and plain links.
 
 ### Changed
 
@@ -41,6 +46,16 @@ Vitra gets one look: a light model shared by every surface. In exchange, the eff
 - **Badges** are lit like buttons (face gradient, top edge); the four status badges are always lit from the top, because their ink is dark in every theme.
 - **Alerts** catch the light on their top edge, and their status icons are drawn (a mask filled with the status colour) instead of the font glyphs `ℹ ✓ ⚠ ✕`.
 - **Fonts**: the stacks end in the platform UI font (`system-ui`, Segoe UI, Roboto) instead of falling to Arial; headings use `text-wrap: balance`. Fonts remain opt-in (no network request).
+- **Glass surfaces are rationed by default.** `.vitra-navbar-glass`, `.vitra-drawer-glass`, `.vitra-btn-glass`, modal panel/overlay, toast, dropdown menu and tooltip no longer run `backdrop-filter`; they use their solid-enough theme tints (`--vitra-navbar-bg`, `--vitra-glass-bg-menu`, modal panel). `.vitra-glass`, `.vitra-card-glass`, `.vitra-input-glass`, `.vitra-badge-glass`, `.vitra-alert-glass` and `.vitra-table-glass` keep their blur. Opt back in per surface with `.vitra-glass-blur` (or `.vitra-navbar-glass-blur`), or turn blur off globally with `data-vitra-glass="off"`. `@supports not` fallback is now genuinely opaque. The `--vitra-blur-*` radii keep their values: measurements showed the fixed cost of the filter dominates the kernel radius.
+- **Scenery pause** also drops `will-change` while paused/static, and `will-change: opacity` on the star layer only exists on dark-scheme themes where the layer is visible.
+- **Scroll reveals** (`.vitra-scroll-reveal*`) are guarded by `@supports (animation-timeline: view())`; older browsers leave the content visible instead of playing a one-shot load fade.
+- **Reduced motion** now also zeroes transition/animation delays, kills view-transition pseudo-elements, border-glow, skeleton pulse, checked-mark animation, input shake, toast/dropdown/drawer/modal open transitions (with selectors that outrank the open-state rules), removes `will-change`, and stops dangling JS drift timers. Global `animation-duration: .01ms` alone did not cover scroll-driven timelines.
+- **No-JS**: `.vitra-reveal` shows under `scripting: none`, and at ≤768 px `.vitra-navbar-links` wraps into view while `.vitra-burger` is hidden.
+- **`.vitra-glass-subtle` and `.vitra-glass-reflect`** no longer override the theme glass background with an unconditional white film (subtle now gets its blurred fill inside `@supports`, reflect layers `background-image` only).
+- **`backdrop-filter` guards** include `-webkit-backdrop-filter`, and manual `-webkit-backdrop-filter` declarations were removed so lightningcss emits both prefixed and unprefixed properties (the minifier had dropped `backdrop-filter: none` when both were written).
+- **Hover gates**: navbar brand/link, spotlight, hover-glow, hover-accent-line and plain links sit under `@media (hover: hover)`; `:focus-visible` keeps the keyboard equivalent.
+- **JS cleanup**: reveal tracks and clears stagger timers on `reset()`/`destroy()`/re-`init()`; dropdown removes popover `toggle` listeners on `destroy()`; tooltip cancels its post-insert fade timer on `hide()`; `motionGuard.observe()` before `init()` queues instead of being lost; `motionGuard.init()` no longer skips under reduced motion so runtime OS changes are observed; `Vitra.scenery.destroy()` removes its timer, listeners, inline transforms and classes.
+- **Sizes**: budgets raised for 2.0 (`vitra.min.css` 21 kB / 19.6 kB actual, `vitra.min.js` 9 kB / 8.7 kB, `vitra.esm.js` 12 kB / 11.6 kB; core 14.5 kB / 13.9 kB, scenery 5.75 kB / 5.3 kB).
 
 ### Fixed
 
@@ -51,18 +66,30 @@ Vitra gets one look: a light model shared by every surface. In exchange, the eff
 - **The alert's dismiss button sat below the first line and made the alert taller.** It is a square target centred on the first line, pulled into the corner; 44 px under `(pointer: coarse)` without changing the alert's height. It also has a focus ring now.
 - **A badge that is only a dot (`.vitra-badge-dot` with no text) drew the dot off centre**: the dot is spaced with `gap`, not a margin.
 - **Disabled inputs and switches looked enabled.** `.vitra-input:disabled` and a disabled `.vitra-toggle`'s label are dimmed, like the disabled checkbox, radio and button.
+- **A hero using `.vitra-scenery-inline` as its content container clipped its copy on short viewports / 400% zoom.** `contain: strict` includes size containment, so content did not grow the section; use `.vitra-scenery-host` (covered above).
+- **Reveals, scroll reveals and glass disappeared or turned white-on-white in print.** `@media print` now forces them visible, hides scenery layers/decor, flattens blur and swaps to a light paper palette.
+- **`prefers-contrast: more` produced 5%-alpha "solid" glass and lost its 2px borders to later layers.** The contrast block moved to the utilities layer with opaque `--vitra-color-bg` surfaces, primary text tokens, 2px borders and 3px focus rings.
+- **Focused inputs had no focus indicator under forced colours** (focus relied on box-shadow). They get a 2px outline; toggles, burger lines, progress bars, status dots and overlays get visible borders.
+- **Mobile navigation was unreachable without JavaScript** (burger shown, links hidden, drawer JS-only). With `scripting: none` the link row is shown and the burger hidden.
+- **`.vitra-glass` without `backdrop-filter` support used a 5%-alpha surface as its "solid" fallback.** `--vitra-glass-bg-fallback` now resolves to opaque `--vitra-glass-bg-solid`, and the light-theme `.vitra-glass-subtle`/`.vitra-glass-reflect` overrides no longer erase it.
 
 ### Measured
 
-Headless, software-rendered, so relative: 1.14.2 against 2.0 in one session (`scripts/measure-motion.cjs --ab`).
+Full tables, methodology and raw samples: [docs/AUDIT-2026-12-14.md](docs/AUDIT-2026-12-14.md) and `docs/assets/audit-2026-12/compare.json`. Benchmarks: `tests/benchmark.html` + `scripts/measure-audit.cjs` / `measure-gpu.cjs`, 1920×1000, Chromium headed on the AMD Radeon iGPU (239 Hz desktop), Chromium headless SwiftShader (software, 60 Hz cap); pre-audit `dist` in `scratch/audit-before`.
 
-- **At rest**: the button, card, toggle, alert and glass sections produce no paints and no compositor frames in Chromium, as before; Firefox's per-second main-thread tick is within noise of 1.14.2. Progress and scenery are unchanged.
-- **Interactions** (Chromium main thread, median of three runs of 15 interactions): button hover and press 329 → 341 ms, switch 185 → 176 ms, card hover 384 → 456 ms, checkbox 69 → 152 ms. The last two are the longer spring and the mark's entry animation: about 5 ms more per interaction, spread over 0.3 to 0.5 s, with no extra layout.
+- **Scenery drift (AMD iGPU):** GPU 3D-engine utilization 69.6% → 37.4% (−46%); main thread 70.7 → 61.5 ms/s (−13%); fps stayed 238–239 both sides (GPU headroom). Software renderer: 59.9 → 60.0 fps at the 60 Hz cap, main thread 16.45 → 14.45 ms/s. The user's HelloWorld measurement on its integrated GPU (147 → 209–224 fps with the same 20 Hz JS drift) is external evidence, not re-run here.
+- **Glass budget (AMD iGPU):** navbar + glass button over the moving scene 84.9% → 37.0% GPU 3D (equal to the scenery alone, 37.4%); 12-card glass grid 111.8% → 104.2%, still above its 41.9% solid floor because card blurs remain the default. Software renderer: glass grid ~47 fps blurred versus 60 fps solid.
+- **Gradient text:** 1.14.2 scenery benchmark 477.5 paints/s (main thread 93.8 ms/s) versus 0 paints/s in 2.0. Blur radius (24 → 14 px) was tested and did not change frame rate measurably, so radii were not changed.
+- **Visual:** `scenery-dark/light` neutral frame diff max channel 17/46 with ≤0.3% pixels >8 (sub-pixel/layerization only, no layout shift); `scenery-nav`/`glass-grid` diffs are confined to the intentionally solid-tinted navbar/button; `host-mobile` before/after shows the clipped copy fixed. Raw numbers in `docs/assets/audit-2026-12/compare.json`.
+- **Tests:** 210 unit tests (vitest + jsdom), 838 browser specs in Chromium + Firefox (4 skipped; includes 24 new audit regressions), type check passes, all size budgets pass.
+- **Existing 2.0 interaction/motion measurements** from the earlier pass (1.14.2 vs 2.0): unchanged; see the table in `docs/AUDIT-2026-11-16.md` and `scripts/measure-motion.cjs`.
 
 ### Not verified
 
-- **Safari on macOS and iOS.** The suite was run on Playwright's WebKit 27.2 on Windows: 406 of 409 specs pass (2 skipped). The one failure, `auto follows the OS scheme live`, reads the inline scenery's entry fade while `motionGuard` holds it paused offscreen; it gives the same value against 1.14.2.
-- Real-device touch, screen readers, and smoothness on a real window (no ambient loop was added or changed).
+- **Safari on macOS and iOS.** The earlier suite was run on Playwright's WebKit 27.2 on Windows: 406 of 409 specs pass (2 skipped). The new audit spec (`tests/browser/audit.spec.js`) was **not** run on WebKit; `prefers-reduced-transparency`, `scripting: none`, print and forced-colors paths need a real Safari/iOS check.
+- Real-device touch, screen readers, a real 60 Hz low-end Android and the live HelloWorld page with 2.0 swapped in were not tested.
+- On this 239 Hz desktop most scenarios stay at ~239 fps before and after; AMD evidence is GPU-counter utilization and main-thread time, software evidence is dropped frames at the 60 Hz cap.
+- Remaining P2 items (open): `.vitra-progress-ring` custom-property transition repaint, toggle thumb `background-position`/`background-size` spring, some remaining `:hover` states not under `(hover: hover)`, no-JS dropdowns/tabs/custom modal still JS/native-dependent, `.vitra-glass` family keeps blur by default for identity (use `.vitra-glass-solid` / `data-vitra-glass="off"` for glass-heavy pages).
 
 ### Tests
 

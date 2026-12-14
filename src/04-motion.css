@@ -207,8 +207,10 @@
     transition: box-shadow var(--vitra-duration-normal, 250ms) var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
   }
 
-  .vitra-hover-glow:hover {
-    box-shadow: var(--vitra-shadow-glow, 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%));
+  @media (hover: hover) {
+    .vitra-hover-glow:hover {
+      box-shadow: var(--vitra-shadow-glow, 0 0 20px hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 30%));
+    }
   }
 
   .vitra-hover-glow:focus-visible {
@@ -232,7 +234,12 @@
     transition: width var(--vitra-duration-normal, 250ms) var(--vitra-ease-out, cubic-bezier(0, 0, 0.2, 1));
   }
 
-  .vitra-hover-accent-line:hover::before,
+  @media (hover: hover) {
+    .vitra-hover-accent-line:hover::before {
+      width: 100%;
+    }
+  }
+
   .vitra-hover-accent-line:focus-visible::before {
     width: 100%;
   }
@@ -474,57 +481,8 @@
     animation: vitra-text-reveal 0.8s var(--vitra-ease-luxury) both;
   }
 
-  /* ============================================
-     HIGH CONTRAST SUPPORT
-     Accessibility: increase contrast for users who
-     prefer stronger visual distinctions
-     ============================================ */
-
-  @media (prefers-contrast: more) {
-    .vitra-glass,
-    .vitra-glass-subtle,
-    .vitra-glass-sm,
-    .vitra-glass-md,
-    .vitra-glass-lg,
-    .vitra-glass-xl,
-    .vitra-navbar-glass,
-    .vitra-drawer-glass {
-      background: var(--vitra-color-surface) !important;
-      backdrop-filter: none !important;
-      border-color: var(--vitra-color-border-hover) !important;
-    }
-
-    .vitra-gradient-text {
-      background: none !important;
-      color: var(--vitra-color-accent) !important;
-      background-clip: unset !important;
-    }
-
-    .vitra-border-glow::before {
-      animation: none !important;
-    }
-
-    .vitra-border-glow::after {
-      background: var(--vitra-color-bg) !important;
-    }
-
-    .vitra-glass::after {
-      display: none !important;
-    }
-
-    .vitra-text-secondary {
-      opacity: 1 !important;
-    }
-
-    .vitra-badge,
-    .vitra-badge-glass {
-      border: 2px solid currentcolor;
-    }
-
-    .vitra-btn-glass {
-      border-width: 2px;
-    }
-  }
+  /* High-contrast support lives in the utilities layer (cross-cutting
+     accessibility block) so it outranks glass, components and decor. */
 
   /* ============================================
      PREFERS REDUCED MOTION
@@ -535,10 +493,11 @@
     *,
     *::before,
     *::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      transition-delay: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
 
@@ -547,6 +506,7 @@
       opacity: 1 !important;
       transform: none !important;
       animation: none !important;
+      will-change: auto !important;
     }
 
     /* Cinematic animations */
@@ -555,6 +515,17 @@
     .vitra-aurora-layer {
       animation: none !important;
       opacity: 0.05 !important;
+      will-change: auto !important;
+    }
+
+    .vitra-border-glow::before {
+      animation: none !important;
+      will-change: auto !important;
+    }
+
+    .vitra-theme-transition::view-transition-old(root),
+    .vitra-theme-transition::view-transition-new(root) {
+      animation: none !important;
     }
 
     .vitra-text-reveal {

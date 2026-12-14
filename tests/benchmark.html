@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitra Performance Benchmark</title>
+  <link rel="stylesheet" href="../dist/vitra.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { overflow-x: hidden; }
+    #stage { position: relative; height: 100vh; min-height: 560px; overflow: clip; }
+    #hero { position: relative; height: 100%; overflow: clip; display: grid; place-items: center; }
+    #hero .hero-inner { position: relative; z-index: 2; text-align: center; max-width: 760px; padding: 2rem; }
+    #hero h1 { font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem); line-height: 1.05; margin: 0 0 1rem; }
+    #hero p { margin: 0 auto; max-width: 540px; color: var(--vitra-color-text-secondary); }
+    #bench-nav { position: fixed; top: 0; left: 0; right: 0; }
+    #bench-nav .vitra-navbar-links { display: flex; }
+    .glass-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 6rem 2rem 2rem;
+    }
+    .glass-grid .vitra-glass { padding: 1rem; min-height: 120px; }
+    .glass-anim-bg {
+      position: absolute;
+      inset: -10%;
+      z-index: 0;
+      background:
+        radial-gradient(40% 55% at 20% 30%, #f59e0b 0%, transparent 70%),
+        radial-gradient(45% 55% at 80% 40%, #2563eb 0%, transparent 70%),
+        radial-gradient(50% 50% at 50% 85%, #10b981 0%, transparent 70%),
+        #0b1020;
+      animation: bench-bg 6s ease-in-out infinite alternate;
+    }
+    @keyframes bench-bg {
+      from { transform: translate3d(-4%, -2%, 0) scale(1.05); }
+      to { transform: translate3d(4%, 2%, 0) scale(1.12); }
+    }
+    .bench-card { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    (function () {
+      const q = new URLSearchParams(location.search);
+      const scenario = q.get('scenario') || 'empty';
+      const drift = q.get('drift');
+      if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+      const stage = document.getElementById('stage');
+      const LAYERS = ['sky', 'stars', 'clouds', 'halo', 'ridge-far', 'ridge-mid', 'ridge-near', 'grain'];
+
+      function scene(host, opts) {
+        const el = document.createElement('div');
+        el.className = 'vitra-scenery-inline';
+        if (opts && opts.host) el.classList.add('vitra-scenery-host');
+        el.id = 'scene';
+        for (const name of LAYERS) {
+          const l = document.createElement('div');
+          l.className = 'vitra-scenery-' + name;
+          el.appendChild(l);
+        }
+        if (opts && opts.content) {
+          const inner = document.createElement('div');
+          inner.className = 'hero-inner';
+          inner.innerHTML = '<h1 class="vitra-gradient-text">Hello World</h1>' +
+            '<p>A landscape drifting slowly behind the copy, measured at full viewport size.</p>';
+          el.appendChild(inner);
+        }
+        if (opts && opts.drift) el.dataset.vitraSceneryDrift = opts.drift;
+        host.appendChild(el);
+        return el;
+      }
+
+      function navbar() {
+        const nav = document.createElement('nav');
+        nav.id = 'bench-nav';
+        nav.className = 'vitra-navbar vitra-navbar-glass';
+        nav.setAttribute('aria-label', 'Benchmark');
+        nav.innerHTML = '<a class="vitra-navbar-brand" href="#">Vitra</a>' +
+          '<div class="vitra-navbar-links">' +
+          '<a class="vitra-navbar-link" href="#">Docs</a>' +
+          '<a class="vitra-navbar-link" href="#">Components</a>' +
+          '<a class="vitra-navbar-link" href="#">Themes</a>' +
+          '<button class="vitra-btn vitra-btn-sm vitra-btn-glass">Action</button></div>';
+        document.body.appendChild(nav);
+        return nav;
+      }
+
+      window.__music = null;
+      if (scenario === 'empty') {
+        // blank page baseline
+      } else if (scenario === 'scenery' || scenario === 'scenery-host' || scenario === 'scenery-static') {
+        const hero = document.createElement('section');
+        hero.id = 'hero';
+        if (scenario === 'scenery-static') {
+          const st = document.createElement('style');
+          st.textContent = '#scene, #scene * { animation: none !important; }';
+          document.head.appendChild(st);
+        }
+        stage.appendChild(hero);
+        if (scenario === 'scenery-host') {
+          const sec = scene(stage, { host: true, content: true });
+          sec.id = 'hero';
+          sec.style.animation = 'none';
+          stage.replaceChildren(sec);
+        } else {
+          scene(hero, { content: true, drift });
+        }
+      } else if (scenario === 'scenery-nav' || scenario === 'scenery-music') {
+        const hero = document.createElement('section');
+        hero.id = 'hero';
+        stage.appendChild(hero);
+        const sc = scene(hero, { content: true, drift });
+        navbar();
+        if (scenario === 'scenery-music') {
+          // Simulates a site animating the scene from JS each frame (music reactivity).
+          const halo = sc.querySelector('.vitra-scenery-halo');
+          const far = sc.querySelector('.vitra-scenery-ridge-far');
+          const mid = sc.querySelector('.vitra-scenery-ridge-mid');
+          let t0 = performance.now();
+          const tick = (t) => {
+            const s = 1 + Math.sin((t - t0) / 320) * 0.03;
+            halo.style.scale = String(s);
+            far.style.scale = String(1 + Math.sin((t - t0) / 510) * 0.012);
+            mid.style.scale = String(1 + Math.sin((t - t0) / 410) * 0.015);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      } else if (scenario === 'glass-grid' || scenario === 'glass-grid-solid') {
+        const bg = document.createElement('div');
+        bg.className = 'glass-anim-bg';
+        stage.appendChild(bg);
+        const grid = document.createElement('div');
+        grid.className = 'glass-grid';
+        for (let i = 0; i < 12; i++) {
+          const c = document.createElement('div');
+          c.className = 'vitra-glass';
+          c.innerHTML = '<strong>Glass ' + (i + 1) + '</strong><p>Panel content over moving colour.</p>';
+          grid.appendChild(c);
+        }
+        stage.appendChild(grid);
+        navbar();
+        if (scenario === 'glass-grid-solid') {
+          document.documentElement.dataset.vitraGlass = 'off';
+          const st = document.createElement('style');
+          st.textContent = '.vitra-glass, .vitra-btn-glass, .vitra-navbar-glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }';
+          document.head.appendChild(st);
+        }
+      } else if (scenario === 'scenery-glass') {
+        const hero = document.createElement('section');
+        hero.id = 'hero';
+        stage.appendChild(hero);
+        scene(hero, { content: true, drift });
+        const grid = document.createElement('div');
+        grid.className = 'glass-grid';
+        grid.style.position = 'absolute';
+        grid.style.inset = 'auto 0 0 0';
+        for (let i = 0; i < 4; i++) {
+          const c = document.createElement('div');
+          c.className = 'vitra-glass';
+          c.textContent = 'Glass card ' + (i + 1);
+          grid.appendChild(c);
+        }
+        hero.appendChild(grid);
+        navbar();
+      }
+
+      // Frame sampler: records rAF intervals from "start" to "stop".
+      const samples = [];
+      let rafId = 0;
+      let running = false;
+      let last = 0;
+      const frame = (t) => {
+        if (!running) return;
+        if (last) samples.push(t - last);
+        last = t;
+        rafId = requestAnimationFrame(frame);
+      };
+      window.__bench = {
+        start() {
+          samples.length = 0;
+          last = 0;
+          running = true;
+          rafId = requestAnimationFrame(frame);
+        },
+        stop() {
+          running = false;
+          cancelAnimationFrame(rafId);
+          const s = [...samples].sort((a, b) => a - b);
+          const sum = s.reduce((a, b) => a + b, 0);
+          return {
+            frames: s.length,
+            avgFps: sum ? +((s.length * 1000) / sum).toFixed(1) : 0,
+            p50: s.length ? +s[Math.floor(s.length * 0.5)].toFixed(2) : 0,
+            p95: s.length ? +s[Math.floor(s.length * 0.95)].toFixed(2) : 0,
+            p99: s.length ? +s[Math.floor(s.length * 0.99)].toFixed(2) : 0,
+            max: s.length ? +s[s.length - 1].toFixed(2) : 0,
+            over25: s.filter((d) => d > 25).length,
+          };
+        },
+      };
+    })();
+  </script>
+  <script src="../dist/vitra.min.js"></script>
+</body>
+</html>
