@@ -84,13 +84,13 @@
     "@playwright/test": "^1.65.2",
     "@size-limit/file": "^14.3.0",
     "esbuild": "^0.28.2",
-    "jsdom": "^30.1.2",
+    "jsdom": "^31.3.0",
     "lightningcss": "^1.33.0",
     "postcss": "^8.5.34",
     "serve": "^14.2.8",
     "size-limit": "^14.1.0",
-    "stylelint": "^17.16.0",
-    "stylelint-config-standard": "^40.0.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
     "vitest": "^5.1.2"
   },
   "keywords": [
